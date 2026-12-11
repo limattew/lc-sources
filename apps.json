@@ -1,1 +1,60 @@
-{"apps":[{"bundleIdentifier":"com.pcgger.alink.apps.plus","developerName":"pcgger","iconURL":"https://raw.githubusercontent.com/limattew/lc-sources/main/icons/alink.png","localizedDescription":"ALink Apps 的官网版（紫色图标）：用自己的 APK 在 iPhone 上安装 Android 应用，内置 Linux 终端。更新跟随 pcgger/alink-apps-plus 的 GitHub Release。","name":"ALink Apps+","subtitle":"在 iPhone 上运行 Android 应用与 Linux 终端","versions":[{"buildVersion":"246","date":"2026-12-11","downloadURL":"https://github.com/pcgger/alink-apps-plus/releases/download/v1.2.0-build246/ALink-Apps-Plus-1.2.0-build246.ipa","minOSVersion":"15.0","size":579207556,"version":"1.2.0"}]},{"bundleIdentifier":"com.xinqiu.yidaapp","developerName":"xiaohucode","iconURL":"https://raw.githubusercontent.com/limattew/lc-sources/main/icons/yida.png","localizedDescription":"基于规则源的聚合阅读应用，导入 .yds 规则源后可搜索小说、漫画、影视与听书内容。更新跟随 xiaohucode/yidaRule 的 GitHub Release（仓库已归档，1.4.4 为最终版）。","name":"是你的益达","subtitle":"小说/漫画/影视/听书聚合阅读","versions":[{"date":"2026-06-12","downloadURL":"https://github.com/xiaohucode/yidaRule/releases/download/1.4.4/yidaApp-1.4.4-release-nosign.ipa","minOSVersion":"13.0","size":37340273,"version":"1.4.4"}]}],"identifier":"com.limattew.lc-sources","name":"li 的补漏源","sourceURL":"https://raw.githubusercontent.com/limattew/lc-sources/main/apps.json"}
+{
+  "apps": [
+    {
+      "bundleIdentifier": "com.pcgger.alink.apps.plus",
+      "developerName": "pcgger",
+      "iconURL": "https://raw.githubusercontent.com/limattew/lc-sources/main/icons/alink.png",
+      "localizedDescription": "ALink Apps 的官网版（紫色图标）：用自己的 APK 在 iPhone 上安装 Android 应用，内置 Linux 终端。更新跟随 pcgger/alink-apps-plus 的 GitHub Release。",
+      "name": "ALink Apps+",
+      "subtitle": "在 iPhone 上运行 Android 应用与 Linux 终端",
+      "versions": [
+        {
+          "buildVersion": "246",
+          "date": "2026-12-11",
+          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.2.0-build246/ALink-Apps-Plus-1.2.0-build246.ipa",
+          "minOSVersion": "15.0",
+          "size": 579207556,
+          "version": "1.2.0"
+        }
+      ]
+    },
+    {
+      "bundleIdentifier": "com.xinqiu.yidaapp",
+      "developerName": "xiaohucode",
+      "iconURL": "https://raw.githubusercontent.com/limattew/lc-sources/main/icons/yida.png",
+      "localizedDescription": "基于规则源的聚合阅读应用，导入 .yds 规则源后可搜索小说、漫画、影视与听书内容。更新跟随 xiaohucode/yidaRule 的 GitHub Release（仓库已归档，1.4.4 为最终版）。",
+      "name": "是你的益达",
+      "subtitle": "小说/漫画/影视/听书聚合阅读",
+      "versions": [
+        {
+          "date": "2026-06-12",
+          "downloadURL": "https://github.com/xiaohucode/yidaRule/releases/download/1.4.4/yidaApp-1.4.4-release-nosign.ipa",
+          "minOSVersion": "13.0",
+          "size": 37340273,
+          "version": "1.4.4"
+        }
+      ]
+    },
+    {
+      "bundleIdentifier": "com.ssdsl.qqglasshelper",
+      "developerName": "ssdsl",
+      "iconURL": "https://raw.githubusercontent.com/limattew/lc-sources/main/icons/glasshelper.png",
+      "localizedDescription": "为微信、QQ、X、京东、微博开启液态玻璃效果（依赖 worse_query，签名需 AppGroup 权限）。支持 iOS 26 - 27.3 beta 1。IPA 来自 Telegram「巨魔商店」频道，经 Muse 的 TG 连接器抓取验包后托管于此仓库；出新版时手动更新。",
+      "name": "玻璃助手",
+      "subtitle": "给微信/QQ/X 开液态玻璃",
+      "versions": [
+        {
+          "buildVersion": "10",
+          "date": "2026-12-07",
+          "downloadURL": "https://raw.githubusercontent.com/limattew/lc-sources/main/ipa/glasshelper-1.5.2.ipa",
+          "minOSVersion": "26.0",
+          "size": 1170480,
+          "version": "1.5.2"
+        }
+      ]
+    }
+  ],
+  "identifier": "com.limattew.lc-sources",
+  "name": "li 的补漏源",
+  "sourceURL": "https://raw.githubusercontent.com/limattew/lc-sources/main/apps.json"
+}
