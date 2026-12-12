@@ -9,12 +9,12 @@
       "subtitle": "在 iPhone 上运行 Android 应用与 Linux 终端",
       "versions": [
         {
-          "buildVersion": "246",
+          "version": "1.2.2",
           "date": "2026-12-11",
-          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.2.0-build246/ALink-Apps-Plus-1.2.0-build246.ipa",
+          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.2.2-build248/ALink-Apps-Plus-1.2.2-build248.ipa",
+          "size": 579214562,
           "minOSVersion": "15.0",
-          "size": 579207556,
-          "version": "1.2.0"
+          "buildVersion": "248"
         }
       ]
     },
@@ -27,11 +27,11 @@
       "subtitle": "小说/漫画/影视/听书聚合阅读",
       "versions": [
         {
+          "version": "1.4.4",
           "date": "2026-06-12",
           "downloadURL": "https://github.com/xiaohucode/yidaRule/releases/download/1.4.4/yidaApp-1.4.4-release-nosign.ipa",
-          "minOSVersion": "13.0",
           "size": 37340273,
-          "version": "1.4.4"
+          "minOSVersion": "13.0"
         }
       ]
     },
