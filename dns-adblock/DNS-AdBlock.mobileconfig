@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>DNSSettings</key>
+			<dict>
+				<key>DNSProtocol</key>
+				<string>HTTPS</string>
+				<key>ServerURL</key>
+				<string>https://dns.adguard-dns.com/dns-query</string>
+				<key>ServerAddresses</key>
+				<array>
+					<string>94.140.14.14</string>
+					<string>94.140.15.15</string>
+				</array>
+			</dict>
+			<key>OnDemandEnabled</key>
+			<integer>1</integer>
+			<key>OnDemandRules</key>
+			<array>
+				<dict>
+					<key>Action</key>
+					<string>Connect</string>
+				</dict>
+			</array>
+			<key>PayloadDescription</key>
+			<string>AdGuard DNS 去广告（DoH，不占VPN）</string>
+			<key>PayloadDisplayName</key>
+			<string>DNS去广告</string>
+			<key>PayloadIdentifier</key>
+			<string>com.limattew.dns.adguard.payload</string>
+			<key>PayloadType</key>
+			<string>com.apple.dnsSettings.managed</string>
+			<key>PayloadUUID</key>
+			<string>E66ACC51-920B-4E8C-B64C-39FF2C77E226</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>系统级DNS去广告：AdGuard DNS DoH，不占用VPN，可随时删除</string>
+	<key>PayloadDisplayName</key>
+	<string>DNS去广告（不占VPN）</string>
+	<key>PayloadIdentifier</key>
+	<string>com.limattew.dns.adguard</string>
+	<key>PayloadOrganization</key>
+	<string>li</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>29DCA6F5-A4CA-4C62-8EC9-BE757893E657</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>
