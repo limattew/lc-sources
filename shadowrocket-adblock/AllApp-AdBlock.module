@@ -1,0 +1,148 @@
+#!name=全App去广告（直连版）
+#!desc=只屏蔽广告、不走代理：blackmatrix7 全量广告规则集（每日更新）+ 国内主流广告SDK精选域名。用法：小火箭开连接、节点选「直连/DIRECT」、全局路由选「配置」，启用本模块。不需要HTTPS解密、不装证书。
+#!author=li / Muse
+#!homepage=https://github.com/GMOogway/shadowrocket-rules
+
+# ============================================================
+# 说明（先看这段再用）
+# 1. 本模块只做一件事：广告/追踪域名 -> REJECT（拒绝连接）。
+#    它不改你的节点、不强制走代理；其余流量按你原配置走，
+#    节点选直连就是全直连、只拦广告。
+# 2. 为什么不用 MITM 脚本：全App通用去广告的正确层是域名层。
+#    HTTPS 响应改写（脚本删开屏/信息流广告字段）必须逐App开
+#    HTTPS解密+装证书，且证书固定的App（银行、微信等）会断连，
+#    不能做成「全部App一个脚本」。域名层对所有App生效、无副作用。
+# 3. 覆盖范围：开屏/插屏/横幅/激励视频等第三方广告SDK请求、
+#    网页广告、统计追踪。与正文同域名的第一方广告（如视频站
+#    内嵌贴片、YouTube广告）域名层拦不掉，属已知限制。
+# 4. 误拦处理：某App打不开/登录失败，先关本模块确认；确认误拦
+#    后把该域名加到本文件 [Rule] 最上方写 DOMAIN-SUFFIX,域名,DIRECT
+#    （模块内靠前的规则优先），或反馈域名再修。
+# 5. 规则集走 jsDelivr 镜像（国内可直连更新）；若更新失败，
+#    把下面 RULE-SET 的域名换成 raw.githubusercontent.com 同路径。
+# ============================================================
+
+[Rule]
+# ---------- 白名单：关键服务永不误拦（放最前，优先匹配） ----------
+DOMAIN-SUFFIX,apple.com,DIRECT
+DOMAIN-SUFFIX,icloud.com,DIRECT
+DOMAIN-SUFFIX,mzstatic.com,DIRECT
+DOMAIN-SUFFIX,weixin.qq.com,DIRECT
+DOMAIN-SUFFIX,wx.qq.com,DIRECT
+DOMAIN-SUFFIX,alipay.com,DIRECT
+DOMAIN-SUFFIX,alipayobjects.com,DIRECT
+
+# ---------- 主规则集：blackmatrix7 Advertising（13万+条，每日更新） ----------
+# 含 DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD / IP-CIDR / URL-REGEX
+# 参考同类项目：GMOogway/shadowrocket-rules 的 sr_reject_list.module
+# （21万+条）是独立模块、不能被 RULE-SET 引用；想要最大覆盖可另行
+# 在模块列表里同时启用它，但误拦概率更高，二选一即可，别叠太满。
+RULE-SET,https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Shadowrocket/Advertising/Advertising.list,REJECT
+
+# ---------- 国内广告SDK精选（补规则集漏网/新域名） ----------
+# 穿山甲 / Pangle（字节）
+DOMAIN-SUFFIX,pangle.io,REJECT
+DOMAIN-SUFFIX,pangle-b.io,REJECT
+DOMAIN-SUFFIX,pangleglobal.com,REJECT
+DOMAIN-SUFFIX,pglstatp.com,REJECT
+DOMAIN-SUFFIX,csjplatform.com,REJECT
+DOMAIN,ad.zijieapi.com,REJECT
+DOMAIN-SUFFIX,adx.zijieapi.com,REJECT
+# 优量汇 / 广点通（腾讯）
+DOMAIN,e.qq.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN,ad.qq.com,REJECT
+DOMAIN-SUFFIX,gdtimg.com,REJECT
+DOMAIN-SUFFIX,adsmind.gdtimg.com,REJECT
+# 百度联盟 / Mobads
+DOMAIN-SUFFIX,pos.baidu.com,REJECT
+DOMAIN-SUFFIX,cpro.baidu.com,REJECT
+DOMAIN-SUFFIX,mobads.baidu.com,REJECT
+DOMAIN-SUFFIX,dup.baidustatic.com,REJECT
+DOMAIN-SUFFIX,union.baidu.com,REJECT
+DOMAIN-SUFFIX,eclick.baidu.com,REJECT
+# 快手联盟
+DOMAIN,ad.kuaishou.com,REJECT
+DOMAIN-SUFFIX,kwad.kuaishou.com,REJECT
+DOMAIN-SUFFIX,api.kuaishouzt.com,REJECT
+# 阿里妈妈 / Tanx（不拦 amdc.m.taobao.com，闲鱼/淘宝会断）
+DOMAIN-SUFFIX,tanx.com,REJECT
+DOMAIN-SUFFIX,mmstat.com,REJECT
+DOMAIN-SUFFIX,alimama.com,REJECT
+# 京东广告
+DOMAIN-SUFFIX,jdads.com,REJECT
+DOMAIN,ads.jd.com,REJECT
+# Sigmob / Mintegral / 233 / 其他国内聚合
+DOMAIN-SUFFIX,sigmob.cn,REJECT
+DOMAIN-SUFFIX,sigmob.com,REJECT
+DOMAIN-SUFFIX,mintegral.com,REJECT
+DOMAIN-SUFFIX,mbridge.com,REJECT
+DOMAIN-SUFFIX,233leyuan.com,REJECT
+DOMAIN-SUFFIX,adview.cn,REJECT
+DOMAIN-SUFFIX,domob.cn,REJECT
+DOMAIN-SUFFIX,youmi.net,REJECT
+DOMAIN-SUFFIX,adwo.com,REJECT
+DOMAIN-SUFFIX,aduu.cn,REJECT
+
+# ---------- 国际广告SDK精选 ----------
+# Google AdMob / AdSense
+DOMAIN-SUFFIX,doubleclick.net,REJECT
+DOMAIN-SUFFIX,googlesyndication.com,REJECT
+DOMAIN-SUFFIX,googleadservices.com,REJECT
+DOMAIN-SUFFIX,googletagmanager.com,REJECT
+DOMAIN-SUFFIX,googletagservices.com,REJECT
+DOMAIN,adservice.google.com,REJECT
+DOMAIN-SUFFIX,google-analytics.com,REJECT
+DOMAIN-SUFFIX,app-measurement.com,REJECT
+# Meta Audience Network（不拦 graph.facebook.com，登录/分享要用）
+DOMAIN-SUFFIX,an.facebook.com,REJECT
+DOMAIN-SUFFIX,ads.facebook.com,REJECT
+# Unity / AppLovin / ironSource / Vungle / Chartboost / AdColony
+DOMAIN-SUFFIX,unityads.unity3d.com,REJECT
+DOMAIN-SUFFIX,ads.unity.com,REJECT
+DOMAIN-SUFFIX,applovin.com,REJECT
+DOMAIN-SUFFIX,applvn.com,REJECT
+DOMAIN-SUFFIX,ironsrc.com,REJECT
+DOMAIN-SUFFIX,supersonicads.com,REJECT
+DOMAIN-SUFFIX,vungle.com,REJECT
+DOMAIN-SUFFIX,chartboost.com,REJECT
+DOMAIN-SUFFIX,adcolony.com,REJECT
+DOMAIN-SUFFIX,inmobi.com,REJECT
+DOMAIN-SUFFIX,tapjoy.com,REJECT
+DOMAIN-SUFFIX,fyber.com,REJECT
+DOMAIN-SUFFIX,digitalturbine.com,REJECT
+DOMAIN-SUFFIX,ogury.com,REJECT
+DOMAIN-SUFFIX,teads.tv,REJECT
+# 信息流/原生广告与追踪
+DOMAIN-SUFFIX,criteo.com,REJECT
+DOMAIN-SUFFIX,taboola.com,REJECT
+DOMAIN-SUFFIX,outbrain.com,REJECT
+DOMAIN-SUFFIX,amazon-adsystem.com,REJECT
+DOMAIN-SUFFIX,adsrvr.org,REJECT
+DOMAIN-SUFFIX,adnxs.com,REJECT
+DOMAIN-SUFFIX,moatads.com,REJECT
+DOMAIN-SUFFIX,scorecardresearch.com,REJECT
+DOMAIN-SUFFIX,quantserve.com,REJECT
+# branch.io 是深链跳转、拦了会断App跳转，故不拦
+DOMAIN-SUFFIX,adjust.com,REJECT
+DOMAIN-SUFFIX,appsflyer.com,REJECT
+DOMAIN-SUFFIX,kochava.com,REJECT
+DOMAIN-SUFFIX,singular.net,REJECT
+
+# ---------- 关键词兜底（只用强特征，避免误伤 downloads 等正常域名） ----------
+DOMAIN-KEYWORD,adserver,REJECT
+DOMAIN-KEYWORD,adservice,REJECT
+DOMAIN-KEYWORD,adsdk,REJECT
+DOMAIN-KEYWORD,splashad,REJECT
+DOMAIN-KEYWORD,.ads.,REJECT
+DOMAIN-KEYWORD,-ads.,REJECT
+DOMAIN-KEYWORD,adnetwork,REJECT
+DOMAIN-KEYWORD,advertising,REJECT
+
+# ---------- URL层兜底（HTTP明文广告路径；HTTPS需MITM才看得到路径） ----------
+URL-REGEX,^https?://[^/]+/(ad|ads|advert|splash)/,REJECT
+URL-REGEX,^https?://[^/]+\.[^/]+/.*[?&](ad_id|adid|slot_id|splash_ad)=,REJECT
+
+# ---------- 可选（默认关，需要时删掉行首 #） ----------
+# 强制QUIC回退TCP，广告拦截更完整，但部分App会变慢：
+# AND,((PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
