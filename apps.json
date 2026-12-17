@@ -9,12 +9,12 @@
       "subtitle": "在 iPhone 上运行 Android 应用与 Linux 终端",
       "versions": [
         {
-          "version": "1.2.5",
-          "date": "2026-12-14",
-          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.2.5-build253/ALink-Apps-Plus-1.2.5-build253.ipa",
-          "size": 578974874,
+          "version": "1.2.6",
+          "date": "2026-12-16",
+          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.2.6-build255/ALink-Apps-Plus-1.2.6-build255.ipa",
+          "size": 582445094,
           "minOSVersion": "15.0",
-          "buildVersion": "253"
+          "buildVersion": "255"
         }
       ]
     },
@@ -63,7 +63,6 @@
       "versions": [
         {
           "version": "0.2.5",
-          "buildVersion": "1",
           "date": "2026-12-16",
           "downloadURL": "https://github.com/huami1314/Facet/releases/download/v0.2.5/Facet_0.2.5.ipa",
           "size": 1621341,
