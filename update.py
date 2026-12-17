@@ -21,6 +21,11 @@ APPS = {
         "asset": re.compile(r"yidaApp-.*-release-nosign\.ipa$"),
         "minOSVersion": "13.0",
     },
+    "com.huami.facet": {
+        "repo": "huami1314/Facet",
+        "asset": re.compile(r"Facet_.*\.ipa$"),
+        "minOSVersion": "16.0",
+    },
 }
 
 

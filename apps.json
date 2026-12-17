@@ -52,6 +52,24 @@
           "version": "1.5.2"
         }
       ]
+    },
+    {
+      "bundleIdentifier": "com.huami.facet",
+      "developerName": "huami1314",
+      "iconURL": "https://raw.githubusercontent.com/limattew/lc-sources/main/icons/facet.png",
+      "localizedDescription": "不越狱改 iPhone 钱包卡面、状态栏文字、应用图标与角标，带备份与一键还原。支持 iOS 16.0–27.3 RC。更新跟随 huami1314/Facet 的 GitHub Release。",
+      "name": "Facet",
+      "subtitle": "改钱包卡面/状态栏/图标",
+      "versions": [
+        {
+          "version": "0.2.5",
+          "buildVersion": "1",
+          "date": "2026-12-16",
+          "downloadURL": "https://github.com/huami1314/Facet/releases/download/v0.2.5/Facet_0.2.5.ipa",
+          "size": 1621341,
+          "minOSVersion": "16.0"
+        }
+      ]
     }
   ],
   "identifier": "com.limattew.lc-sources",
