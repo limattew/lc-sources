@@ -1,6 +1,6 @@
 # li 的补漏源
 
-给 LiveContainer / SideStore / AltStore 用的补漏软件源，收录官方没有更新源的两个应用，版本自动跟随上游 GitHub Release 每日刷新。
+给 LiveContainer / SideStore / AltStore 用的补漏软件源，收录官方没有更新源的应用。能自动跟随上游 GitHub Release 的每日自动刷新；无上游源的 IPA 验包后托管在本仓库，手动更新。
 
 添加地址：
 
@@ -8,9 +8,11 @@
 https://raw.githubusercontent.com/limattew/lc-sources/main/apps.json
 ```
 
-收录应用：
+收录应用（4 个）：
 
-- ALink Apps+（com.pcgger.alink.apps.plus）— 上游 pcgger/alink-apps-plus
-- 是你的益达（com.xinqiu.yidaapp）— 上游 xiaohucode/yidaRule（已归档，1.4.4 为最终版）
+- **ALink Apps+** 1.2.6（com.pcgger.alink.apps.plus）— 在 iPhone 上运行 Android 应用与 Linux 终端，上游 pcgger/alink-apps-plus，自动跟随 Release
+- **是你的益达** 1.4.4（com.xinqiu.yidaapp）— 小说/漫画/影视/听书聚合阅读，上游 xiaohucode/yidaRule（已归档，1.4.4 为最终版）
+- **玻璃助手** 1.5.6（com.ssdsl.qqglasshelper）— 给微信/QQ/X/微博/京东/淘宝开液态玻璃（依赖 worse_query，iOS 26–27.3 beta 1，签名需 AppGroup 权限），IPA 托管于本仓库 `ipa/`，手动更新
+- **Facet** 0.2.5（com.huami.facet）— 不越狱改钱包卡面/状态栏/应用图标，上游 huami1314/Facet，自动跟随 Release
 
-本源只提供元数据，IPA 均从上游官方 Release 下载。
+自动跟随的应用 IPA 从上游官方 Release 下载；玻璃助手 IPA 验包后托管于此仓库。
