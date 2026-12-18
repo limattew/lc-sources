@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name              LinkSwift（手机适配版）
 // @namespace         github.com/hmjz100
-// @version           1.1.8
+// @version           1.1.9
 // @updateURL         https://raw.githubusercontent.com/limattew/lc-sources/main/linkswift/LinkSwift-mobile.user.js
 // @downloadURL       https://raw.githubusercontent.com/limattew/lc-sources/main/linkswift/LinkSwift-mobile.user.js
 // @author            Hmjz100、油小猴
