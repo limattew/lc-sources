@@ -8,7 +8,7 @@
 https://raw.githubusercontent.com/limattew/lc-sources/main/apps.json
 ```
 
-收录应用（4 个）：
+收录应用（5 个）：
 
 - **ALink Apps+** 1.2.6（com.pcgger.alink.apps.plus）— 在 iPhone 上运行 Android 应用与 Linux 终端，上游 pcgger/alink-apps-plus，自动跟随 Release
 - **是你的益达** 1.4.4（com.xinqiu.yidaapp）— 小说/漫画/影视/听书聚合阅读，上游 xiaohucode/yidaRule（已归档，1.4.4 为最终版）
@@ -16,3 +16,4 @@ https://raw.githubusercontent.com/limattew/lc-sources/main/apps.json
 - **Facet** 0.2.5（com.huami.facet）— 不越狱改钱包卡面/状态栏/应用图标，上游 huami1314/Facet，自动跟随 Release
 
 自动跟随的应用 IPA 从上游官方 Release 下载；玻璃助手 IPA 验包后托管于此仓库。
+- **Cloudn** 1.4.2（com.mengangs.Cloudn）— 网盘分享高速解析下载（19+网盘含迅雷），上游 mengangs/Cloudn，自动跟随 Release；客体装不占 App ID 但无分享扩展/跳转，真侧载独立 App 功能完整

@@ -26,6 +26,11 @@ APPS = {
         "asset": re.compile(r"Facet_.*\.ipa$"),
         "minOSVersion": "16.0",
     },
+    "com.mengangs.Cloudn": {
+        "repo": "mengangs/Cloudn",
+        "asset": re.compile(r"Cloudn-v.*\.ipa$"),
+        "minOSVersion": "17.0",
+    },
 }
 
 

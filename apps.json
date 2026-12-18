@@ -9,12 +9,12 @@
       "subtitle": "在 iPhone 上运行 Android 应用与 Linux 终端",
       "versions": [
         {
-          "version": "1.2.9",
+          "buildVersion": "274",
           "date": "2026-12-18",
           "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.2.9-build274/ALink-Apps-Plus-1.2.9-build274.ipa",
-          "size": 579193870,
           "minOSVersion": "15.0",
-          "buildVersion": "274"
+          "size": 579193870,
+          "version": "1.2.9"
         }
       ]
     },
@@ -27,11 +27,11 @@
       "subtitle": "小说/漫画/影视/听书聚合阅读",
       "versions": [
         {
-          "version": "1.4.4",
           "date": "2026-06-12",
           "downloadURL": "https://github.com/xiaohucode/yidaRule/releases/download/1.4.4/yidaApp-1.4.4-release-nosign.ipa",
+          "minOSVersion": "13.0",
           "size": 37340273,
-          "minOSVersion": "13.0"
+          "version": "1.4.4"
         }
       ]
     },
@@ -70,11 +70,29 @@
       "subtitle": "改钱包卡面/状态栏/图标",
       "versions": [
         {
-          "version": "0.2.5",
           "date": "2026-12-16",
           "downloadURL": "https://github.com/huami1314/Facet/releases/download/v0.2.5/Facet_0.2.5.ipa",
+          "minOSVersion": "16.0",
           "size": 1621341,
-          "minOSVersion": "16.0"
+          "version": "0.2.5"
+        }
+      ]
+    },
+    {
+      "bundleIdentifier": "com.mengangs.Cloudn",
+      "developerName": "mengangs",
+      "iconURL": "https://raw.githubusercontent.com/limattew/lc-sources/main/icons/cloudn.png",
+      "localizedDescription": "粘贴分享链接，浏览并高速下载网盘文件与短视频，19+网盘含迅雷/夸克/百度/阿里，解析全在本地。支持 iOS 17+。更新跟随 mengangs/Cloudn 的 GitHub Release。注意：装进 LiveContainer 客体不占 App ID，但分享扩展/小组件/实时活动与 cloudn:// 跳转不可用；真侧载独立安装才有完整功能。",
+      "name": "Cloudn",
+      "subtitle": "网盘分享高速解析下载",
+      "versions": [
+        {
+          "buildVersion": "15",
+          "date": "2026-11-14",
+          "downloadURL": "https://github.com/mengangs/Cloudn/releases/download/v1.4.2/Cloudn-v1.4.2.ipa",
+          "minOSVersion": "17.0",
+          "size": 9034290,
+          "version": "1.4.2"
         }
       ]
     }
