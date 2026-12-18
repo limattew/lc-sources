@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name              LinkSwift（手机适配版）
 // @namespace         github.com/limattew
-// @version           1.2.1
+// @version           1.2.2
 // @updateURL         https://raw.githubusercontent.com/limattew/lc-sources/main/linkswift/LinkSwift-mobile.user.js
 // @downloadURL       https://raw.githubusercontent.com/limattew/lc-sources/main/linkswift/LinkSwift-mobile.user.js
 // @author            Hmjz100、油小猴
@@ -81,6 +81,8 @@
 // @match             *://*.ctfile.com/*
 // @match             *://cowtransfer.com/*
 // @match             *://*.sharepoint.com/*
+// @match             *://*.guangyapan.com/*
+// @match             *://guangyapan.com/*
 // @connect           *
 // @connect           localhost
 // @connect           baidu.com
@@ -103,6 +105,7 @@
 // @connect           123952.com
 // @connect           123912.com
 // @connect           cjjd19.com
+// @connect           guangyapan.com
 // @grant             unsafeWindow
 // @grant             window.close
 // @grant             GM_xmlhttpRequest
@@ -368,7 +371,94 @@
 		b.style.cssText = "background:" + bg + ";";
 		return b;
 	};
-	// 给取链弹窗每个文件加齐三动作：Alook下载 / 复制直链 / 浏览器打开（MutationObserver 监听，不改核心逻辑）
+
+	// ===== 1.2.2 只用 Alook：脚本内 Range 多线程下载 + 光鸭云添加（仍在 Alook 内）=====
+	// 可行性：迅雷直链支持 Range（原版增强下载即 Range 分片，aria2 -x16 亦然）；
+	// 真正的门槛是 CORS——Alook 无原生 GM_xmlhttpRequest，页面 XHR/fetch 跨域读直链需直链域名返回
+	// Access-Control-Allow-Origin，多数网盘直链域名不返回，会被浏览器拦。先 1 字节探针验证，
+	// 通了才多线程拼 Blob 保存；不通立刻报具体原因并保留 Alook下载/光鸭云添加兜底，不假装能下。
+	var lsFmtSize = function (n) { return n > 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.ceil(n / 1024) + "KB"; };
+	var lsMultiDownload = function (url, btn, label, name, sizeHint) {
+		var size = parseInt(sizeHint, 10) || 0;
+		if (size > 1024 * 1024 * 1024) { if (W.__lsBanner) W.__lsBanner("文件超过1GB，手机内存拼Blob会爆，已拦下：改用「光鸭云添加」转存后在Alook里下，或「Alook下载」"); return; }
+		if (btn) btn.textContent = "⏳ 探测多线程…";
+		var fail = function (why) {
+			if (btn && label) btn.textContent = label;
+			if (W.__lsBanner) W.__lsBanner("多线程下不了（" + why + "）。这不是脚本坏了：Alook里页面跨域读直链被浏览器CORS拦。改点「☁️ 光鸭云添加」在Alook里转存高速下，或「Alook下载」慢速下");
+		};
+		// 探针：Range 0-0，验证 CORS + Range + 总大小
+		fetch(url, { headers: { "Range": "bytes=0-0" }, credentials: "omit" }).then(function (r) {
+			var cr = r.headers.get("content-range") || "";
+			var total = parseInt((cr.match(/\/(\d+)$/) || [])[1], 10) || size;
+			if (r.status !== 206 || !total) { fail(r.status === 200 ? "直链不支持Range分片" : "探针返回" + r.status); return; }
+			if (total > 1024 * 1024 * 1024) { fail("文件超过1GB内存上限"); return; }
+			var THREADS = 12, CHUNK = 1024 * 1024;
+			var chunks = [], loaded = 0, next = 0, startT = Date.now(), aborted = false;
+			var totalChunks = Math.ceil(total / CHUNK);
+			var worker = function () {
+				if (aborted || next >= totalChunks) return Promise.resolve();
+				var i = next++, start = i * CHUNK, end = Math.min(start + CHUNK - 1, total - 1);
+				var attempt = function (n) {
+					return fetch(url, { headers: { "Range": "bytes=" + start + "-" + end }, credentials: "omit" })
+						.then(function (rr) { if (rr.status !== 206 && rr.status !== 200) throw new Error("HTTP" + rr.status); return rr.arrayBuffer(); })
+						.then(function (buf) {
+							if (buf.byteLength !== end - start + 1) throw new Error("分片长度不对");
+							chunks[i] = buf; loaded += buf.byteLength;
+							if (btn) { var sp = loaded / Math.max(1, (Date.now() - startT) / 1000); btn.textContent = "⏳ 多线程 " + Math.floor(loaded * 100 / total) + "% · " + lsFmtSize(sp) + "/s"; }
+						})
+						.catch(function (e) { if (n < 3 && !aborted) return attempt(n + 1); aborted = true; throw e; });
+				};
+				return attempt(0).then(worker);
+			};
+			var pool = []; for (var t = 0; t < Math.min(THREADS, totalChunks); t++) pool.push(worker());
+			Promise.all(pool).then(function () {
+				var blob = new Blob(chunks); chunks = null;
+				var a = document.createElement("a");
+				a.href = URL.createObjectURL(blob); a.download = name || "download";
+				document.body.appendChild(a); a.click(); a.remove();
+				setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+				if (btn && label) btn.textContent = "✅ 多线程下完，已触发保存";
+				if (W.__lsBanner) W.__lsBanner("多线程下载完成（" + lsFmtSize(total) + "），已触发Alook保存；没弹保存就到Alook下载管理里看，或长按文件用分享存到「文件」");
+				setTimeout(function () { if (btn && label) btn.textContent = label; }, 4000);
+			}).catch(function (e) { fail("分片请求失败：" + (e && e.message || e)); });
+		}).catch(function (e) { fail("跨域被拦/CORS：" + (e && e.message || "Failed to fetch")); });
+	};
+	// 光鸭云添加：复制直链 + 在 Alook 内打开光鸭网页版（hash 带链接，光鸭页脚本自动填入云添加框，见 lsGuangyaFill）
+	var lsGuangyaAdd = function (url, btn, label) {
+		try { W.GM_setClipboard(url); } catch (e) {}
+		if (btn) btn.textContent = "⏳ 打开光鸭云添加…链接已复制";
+		if (W.__lsBanner) W.__lsBanner("正在Alook里打开光鸭云盘，链接已复制：登录后点云添加，框里没有就粘贴，添加完直接在光鸭页下载（免费每天2GB高速）");
+		setTimeout(function () { location.href = "https://www.guangyapan.com/#ls-cloud-add=" + encodeURIComponent(url); }, 600);
+		setTimeout(function () { if (btn && label) btn.textContent = label; }, 4000);
+	};
+	// 光鸭页：读 hash 里的待添加链接，自动填进云添加输入框/文本域（找不到就提示粘贴，链接已在剪贴板）
+	var lsGuangyaFill = function () {
+		if (!/(^|\.)guangyapan\.com$/.test(location.hostname)) return;
+		var m = location.hash.match(/ls-cloud-add=([^&]+)/);
+		if (!m) return;
+		var link = decodeURIComponent(m[1]);
+		try { W.GM_setClipboard(link); } catch (e) {}
+		var tries = 0;
+		var timer = setInterval(function () {
+			tries++;
+			var inputs = document.querySelectorAll("textarea,input[type='text'],input:not([type])");
+			for (var i = 0; i < inputs.length; i++) {
+				var ph = (inputs[i].placeholder || "") + (inputs[i].className || "");
+				if (/链接|磁力|云添加|link|url/i.test(ph) && !inputs[i].value) {
+					inputs[i].value = link;
+					inputs[i].dispatchEvent(new Event("input", { bubbles: true }));
+					inputs[i].dispatchEvent(new Event("change", { bubbles: true }));
+					clearInterval(timer);
+					if (W.__lsBanner) W.__lsBanner("链接已自动填入云添加框，点确定/添加即可；没填对就长按粘贴（链接已复制）");
+					return;
+				}
+			}
+			if (tries > 20) { clearInterval(timer); if (W.__lsBanner) W.__lsBanner("没找到云添加输入框：登录后点「云添加」，长按粘贴链接（已复制）再确定"); }
+		}, 1000);
+	};
+	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lsGuangyaFill);
+	else lsGuangyaFill();
+	// 给取链弹窗每个文件加齐动作：多线程下载 / Alook下载 / 光鸭云添加 / 复制直链：Alook下载 / 复制直链 / 浏览器打开（MutationObserver 监听，不改核心逻辑）
 	var augmentItems = function () {
 		document.querySelectorAll(".pl-item[data-link]:not([data-ls-alook])").forEach(function (item) {
 			item.setAttribute("data-ls-alook", "1");
@@ -377,13 +467,16 @@
 			var name = item.getAttribute("data-name") || "";
 			var wrap = document.createElement("div");
 			wrap.className = "ls-clean-wrap";
-			var b1 = lsMkBtn("⬇️ Alook下载", "#16a34a", "ls-clean-main");
+			var fsize = item.getAttribute("data-size") || "";
+			var b0 = lsMkBtn("🚀 多线程下载", "#7c3aed", "ls-clean-main");
+			b0.addEventListener("click", function () { lsMultiDownload(link, b0, "🚀 多线程下载", name, fsize); });
+			var b1 = lsMkBtn("⬇️ Alook下载", "#16a34a");
 			b1.addEventListener("click", function () { lsAlookDownload(link, b1, "⬇️ Alook下载", name); });
-			var b2 = lsMkBtn("📋 复制直链", "#475569");
+			var bg = lsMkBtn("☁️ 光鸭云添加", "#d97706");
+			bg.addEventListener("click", function () { lsGuangyaAdd(link, bg, "☁️ 光鸭云添加"); });
+			var b2 = lsMkBtn("📋 复制直链", "#475569", "ls-clean-sub");
 			b2.addEventListener("click", function () { lsCopy(link, b2, "📋 复制直链"); });
-			var b3 = lsMkBtn("🌐 浏览器打开", "#2563eb");
-			b3.addEventListener("click", function () { try { W.GM_setClipboard(link); } catch (e) {} window.open(link, "_blank"); if (W.__lsBanner) W.__lsBanner("已在浏览器打开直链" + (name ? "（" + name + "）" : "") + "，没弹下载就长按链接选下载，或用Alook下载按钮"); });
-			wrap.appendChild(b1); wrap.appendChild(b2); wrap.appendChild(b3);
+			wrap.appendChild(b0); wrap.appendChild(b1); wrap.appendChild(bg); wrap.appendChild(b2);
 			var limit = lsDriveLimit();
 			if (limit && limit.ua) {
 				var b4 = lsMkBtn("🔑 复制UA（403时用）", "#b45309", "ls-clean-sub");
