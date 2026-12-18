@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name              LinkSwift（手机适配版）
 // @namespace         github.com/hmjz100
-// @version           1.1.7
+// @version           1.1.8
 // @updateURL         https://raw.githubusercontent.com/limattew/lc-sources/main/linkswift/LinkSwift-mobile.user.js
 // @downloadURL       https://raw.githubusercontent.com/limattew/lc-sources/main/linkswift/LinkSwift-mobile.user.js
 // @author            Hmjz100、油小猴
@@ -257,11 +257,13 @@
 		// mobile4：移动版网盘页面根字号（html font-size）很大，SweetAlert2 的 rem/em 字号被整体放大；
 		// 更新日志/调试/设置等弹窗又没套 pl-popup。所有弹窗统一强制 px 字号 + !important 压过页面与原版样式。
 		style.textContent = [
-			".swal2-container{font-size:15px!important}",
-			"div:where(.swal2-container) div:where(.swal2-popup),.swal2-popup{width:94vw!important;max-width:94vw!important;min-width:0!important;font-size:15px!important;line-height:1.5!important;padding:16px 12px!important;max-height:88vh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;box-sizing:border-box!important}",
+			".swal2-container{font-size:15px!important;touch-action:pan-y!important;overscroll-behavior:contain!important}",
+			"div:where(.swal2-container) div:where(.swal2-popup),.swal2-popup{width:94vw!important;max-width:94vw!important;min-width:0!important;font-size:15px!important;line-height:1.5!important;padding:16px 12px!important;max-height:88vh!important;max-height:88dvh!important;overflow:hidden!important;box-sizing:border-box!important}",
+			".swal2-popup:not(.swal2-toast){display:flex!important;flex-direction:column!important;touch-action:pan-y!important}",
+			".swal2-popup:not(.swal2-toast)>*:not(.swal2-html-container){flex:0 0 auto!important}",
 			".swal2-popup *{box-sizing:border-box!important}",
 			".swal2-title,div:where(.swal2-container) h2:where(.swal2-title){font-size:17px!important;line-height:1.4!important;padding:4px 28px!important;margin:0!important;word-break:break-word!important}",
-			".swal2-html-container,div:where(.swal2-container) div:where(.swal2-html-container){font-size:14px!important;line-height:1.55!important;padding:10px 6px 4px!important;margin:0!important;word-break:break-word!important;overflow-wrap:anywhere!important}",
+			".swal2-html-container,div:where(.swal2-container) div:where(.swal2-html-container){font-size:14px!important;line-height:1.55!important;padding:10px 6px 4px!important;margin:0!important;word-break:break-word!important;overflow-wrap:anywhere!important;flex:1 1 auto!important;min-height:0!important;width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;overscroll-behavior:contain!important}",
 			".swal2-html-container *{font-size:14px!important;line-height:1.55!important}",
 			".swal2-html-container img{max-width:100%!important;height:auto!important}",
 			".swal2-html-container pre,.swal2-html-container code{font-size:13px!important;white-space:pre-wrap!important;word-break:break-all!important}",
@@ -280,12 +282,13 @@
 			".swal2-input,.swal2-file,.swal2-select,.swal2-textarea{font-size:16px!important;min-height:44px!important;width:100%!important;max-width:100%!important;margin:8px 0!important;padding:10px!important;box-sizing:border-box!important}",
 			".swal2-checkbox,.swal2-radio{font-size:14px!important}",
 			".swal2-validation-message{font-size:14px!important;line-height:1.5!important;padding:10px!important}",
-			".swal2-toast{width:88vw!important;max-width:88vw!important;font-size:14px!important;padding:12px!important}",
+			".swal2-toast{width:88vw!important;max-width:88vw!important;font-size:14px!important;padding:12px!important;touch-action:pan-y!important}",
 			".swal2-toast .swal2-title{font-size:14px!important;padding:0 24px 0 0!important;text-align:left!important}",
 			".pl-popup{width:94vw!important;min-width:0!important;max-width:94vw!important;font-size:15px!important}",
 			".pl-title{font-size:17px!important;line-height:1.4!important;white-space:normal!important;word-break:break-word!important}",
 			".pl-content{font-size:14px!important;line-height:1.55!important}",
-			".pl-main{max-height:48vh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}",
+			".pl-main{max-height:none!important;overflow:visible!important}",
+			".pl-extra{position:sticky!important;bottom:0!important;z-index:2!important;padding-bottom:6px!important}",
 			".pl-item{flex-wrap:wrap!important;padding:10px!important;font-size:14px!important;line-height:1.5!important}",
 			".pl-item-name{width:100%!important;font-size:14px!important;word-break:break-all!important}",
 			".pl-btn-primary,.pl-button-mini{min-height:44px!important;font-size:14px!important;line-height:1.4!important;padding:10px 14px!important}",
@@ -607,7 +610,9 @@
 		wrap.id = "ls-mobile-picker";
 		wrap.style.cssText = "position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;";
 		var box = document.createElement("div");
-		box.style.cssText = "background:#fff;width:100%;max-height:75vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px;color:#222;";
+		box.style.cssText = "background:#fff;width:100%;max-height:82vh;max-height:82dvh;display:flex;flex-direction:column;overflow:hidden;border-radius:16px 16px 0 0;padding:16px;color:#222;box-sizing:border-box;touch-action:pan-y;";
+		var listBox = document.createElement("div");
+		listBox.style.cssText = "flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;";
 		box.innerHTML = "<div style='font-size:17px;font-weight:700;margin-bottom:6px'>选择要取直链的文件</div><div style='font-size:13px;color:#666;margin-bottom:10px'>没读到页面勾选状态，点选下面文件（可多选），再点确定</div>";
 		var chosen = {};
 		files.forEach(function (f) {
@@ -619,7 +624,7 @@
 				if (chosen[f.id]) { delete chosen[f.id]; row.textContent = "☐ " + f.name + size; row.style.background = ""; }
 				else { chosen[f.id] = f; row.textContent = "☑ " + f.name + size; row.style.background = "#ecfdf5"; }
 			});
-			box.appendChild(row);
+			listBox.appendChild(row);
 		});
 		var ok = document.createElement("button");
 		ok.textContent = "确定取直链";
@@ -634,7 +639,7 @@
 		cancel.textContent = "取消";
 		cancel.style.cssText = "width:100%;min-height:48px;margin-top:8px;border:none;border-radius:12px;background:#e5e7eb;color:#222;font-size:15px;";
 		cancel.addEventListener("click", function () { wrap.remove(); });
-		box.appendChild(ok); box.appendChild(cancel);
+		box.appendChild(listBox); box.appendChild(ok); box.appendChild(cancel);
 		wrap.appendChild(box);
 		document.body.appendChild(wrap);
 	};
