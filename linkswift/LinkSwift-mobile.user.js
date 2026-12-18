@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name              LinkSwift（手机适配版）
 // @namespace         github.com/hmjz100
-// @version           1.1.9
+// @version           1.2.0
 // @updateURL         https://raw.githubusercontent.com/limattew/lc-sources/main/linkswift/LinkSwift-mobile.user.js
 // @downloadURL       https://raw.githubusercontent.com/limattew/lc-sources/main/linkswift/LinkSwift-mobile.user.js
 // @author            Hmjz100、油小猴
@@ -304,7 +304,21 @@
 			"#ls-mobile-picker{font-size:15px!important}",
 			"#ls-mobile-menu{font-size:15px!important}",
 			"#ls-mobile-banner{font-size:15px!important;line-height:1.5!important}",
-			".pl-tooltip{display:none!important}"
+			".pl-tooltip{display:none!important}",
+			// 1.2.0 干净版弹窗：隐藏原版桌面按钮与推广，只留手机三动作
+			".pl-item[data-link]>button,.pl-item[data-link]>.pl-item-downing{display:none!important}",
+			".pl-extra>*:not(.ls-clean-btn){display:none!important}",
+			".pl-extra:not(:has(>.ls-clean-btn)){display:none!important}",
+			".swal2-footer,.pl-footer{display:none!important}",
+			".pl-item{background:#f1f5f9!important;border-radius:12px!important;margin:0 0 10px!important;padding:12px!important;display:block!important}",
+			".pl-item-name .name{font-size:15px!important;font-weight:600!important;word-break:break-all!important}",
+			".pl-item-name .size{font-size:13px!important;color:#64748b!important;margin-top:2px!important}",
+			".ls-clean-wrap{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;width:100%!important;margin-top:10px!important}",
+			".ls-clean-btn{min-height:48px!important;font-size:15px!important;line-height:1.3!important;padding:10px 8px!important;border:none!important;border-radius:10px!important;color:#fff!important;width:100%!important;margin:0!important;white-space:nowrap!important}",
+			".ls-clean-main{grid-column:1/-1!important;min-height:54px!important;font-size:17px!important;font-weight:700!important}",
+			".ls-clean-sub{grid-column:1/-1!important;min-height:40px!important;font-size:13px!important;opacity:.9!important}",
+			".pl-extra{display:flex!important;gap:8px!important;background:#fff!important;padding:8px 0 2px!important}",
+			".pl-extra>.ls-clean-btn{flex:1 1 0!important}"
 		].join("\n");
 		document.head.appendChild(style);
 	};
@@ -347,10 +361,11 @@
 		}, 2800);
 	};
 	W.__lsAlookDownload = lsAlookDownload;
-	var lsMkBtn = function (text, bg) {
+	var lsMkBtn = function (text, bg, cls) {
 		var b = document.createElement("button");
 		b.textContent = text;
-		b.style.cssText = "min-height:44px;font-size:14px;padding:10px 14px;background:" + bg + ";color:#fff;border:none;border-radius:8px;margin:2px;";
+		b.className = "ls-clean-btn" + (cls ? " " + cls : "");
+		b.style.cssText = "background:" + bg + ";";
 		return b;
 	};
 	// 给取链弹窗每个文件加齐三动作：Alook下载 / 复制直链 / 浏览器打开（MutationObserver 监听，不改核心逻辑）
@@ -361,8 +376,8 @@
 			if (!link || !/^https?:\/\//.test(link)) return;
 			var name = item.getAttribute("data-name") || "";
 			var wrap = document.createElement("div");
-			wrap.style.cssText = "width:100%;display:flex;flex-wrap:wrap;gap:4px;";
-			var b1 = lsMkBtn("⬇️ Alook下载", "#16a34a");
+			wrap.className = "ls-clean-wrap";
+			var b1 = lsMkBtn("⬇️ Alook下载", "#16a34a", "ls-clean-main");
 			b1.addEventListener("click", function () { lsAlookDownload(link, b1, "⬇️ Alook下载", name); });
 			var b2 = lsMkBtn("📋 复制直链", "#475569");
 			b2.addEventListener("click", function () { lsCopy(link, b2, "📋 复制直链"); });
@@ -371,8 +386,8 @@
 			wrap.appendChild(b1); wrap.appendChild(b2); wrap.appendChild(b3);
 			var limit = lsDriveLimit();
 			if (limit && limit.ua) {
-				var b4 = lsMkBtn("🔑 复制UA(403时用)", "#b45309");
-				b4.addEventListener("click", function () { lsCopy(limit.ua, b4, "🔑 复制UA(403时用)"); if (W.__lsBanner) W.__lsBanner(limit.note); });
+				var b4 = lsMkBtn("🔑 复制UA（403时用）", "#b45309", "ls-clean-sub");
+				b4.addEventListener("click", function () { lsCopy(limit.ua, b4, "🔑 复制UA（403时用）"); if (W.__lsBanner) W.__lsBanner(limit.note); });
 				wrap.appendChild(b4);
 			}
 			item.appendChild(wrap);
