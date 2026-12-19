@@ -9,12 +9,12 @@
       "subtitle": "在 iPhone 上运行 Android 应用与 Linux 终端",
       "versions": [
         {
-          "buildVersion": "274",
-          "date": "2026-12-18",
-          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.2.9-build274/ALink-Apps-Plus-1.2.9-build274.ipa",
+          "version": "1.2.10",
+          "date": "2026-12-19",
+          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.2.10-build279/ALink-Apps-Plus-1.2.10-build279.ipa",
+          "size": 579224459,
           "minOSVersion": "15.0",
-          "size": 579193870,
-          "version": "1.2.9"
+          "buildVersion": "279"
         }
       ]
     },
@@ -27,11 +27,11 @@
       "subtitle": "小说/漫画/影视/听书聚合阅读",
       "versions": [
         {
+          "version": "1.4.4",
           "date": "2026-06-12",
           "downloadURL": "https://github.com/xiaohucode/yidaRule/releases/download/1.4.4/yidaApp-1.4.4-release-nosign.ipa",
-          "minOSVersion": "13.0",
           "size": 37340273,
-          "version": "1.4.4"
+          "minOSVersion": "13.0"
         }
       ]
     },
@@ -70,11 +70,11 @@
       "subtitle": "改钱包卡面/状态栏/图标",
       "versions": [
         {
+          "version": "0.2.5",
           "date": "2026-12-16",
           "downloadURL": "https://github.com/huami1314/Facet/releases/download/v0.2.5/Facet_0.2.5.ipa",
-          "minOSVersion": "16.0",
           "size": 1621341,
-          "version": "0.2.5"
+          "minOSVersion": "16.0"
         }
       ]
     },
@@ -87,12 +87,11 @@
       "subtitle": "网盘分享高速解析下载",
       "versions": [
         {
-          "buildVersion": "15",
+          "version": "1.4.2",
           "date": "2026-11-14",
           "downloadURL": "https://github.com/mengangs/Cloudn/releases/download/v1.4.2/Cloudn-v1.4.2.ipa",
-          "minOSVersion": "17.0",
           "size": 9034290,
-          "version": "1.4.2"
+          "minOSVersion": "17.0"
         }
       ]
     }
