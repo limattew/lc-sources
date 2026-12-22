@@ -9,12 +9,12 @@
       "subtitle": "在 iPhone 上运行 Android 应用与 Linux 终端",
       "versions": [
         {
-          "version": "1.3.0",
-          "date": "2026-12-20",
-          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.3.0-build288/ALink-Apps-Plus-1.3.0-build288.ipa",
-          "size": 579289756,
+          "version": "1.3.1",
+          "date": "2026-12-21",
+          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.3.1-build289/ALink-Apps-Plus-1.3.1-build289.ipa",
+          "size": 579314280,
           "minOSVersion": "15.0",
-          "buildVersion": "288"
+          "buildVersion": "289"
         }
       ]
     },
@@ -104,11 +104,11 @@
       "subtitle": "WQ+hotd0g 整合型多功能工具箱",
       "versions": [
         {
+          "version": "2.7",
           "date": "2026-12-22",
           "downloadURL": "https://github.com/Mikasa-san/Samae/releases/download/2.7/Samae-v2.7.ipa",
-          "minOSVersion": "26.0",
           "size": 8624989,
-          "version": "2.7"
+          "minOSVersion": "26.0"
         }
       ]
     }
