@@ -2,9 +2,10 @@ name: Build IPA
 
 on:
   push:
-    branches: [main]
+    branches: [main, samae-credential-card]
     tags:
       - "v*"
+      - "samae-v*"
   pull_request:
     branches: [main]
   workflow_dispatch:
