@@ -53,10 +53,17 @@ jobs:
           VERSION="${VERSION:-0.1.0}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+          set +e
           xcodebuild -project Samae.xcodeproj -scheme Samae \
             -configuration Release -sdk iphoneos ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO \
-            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/build" build
+            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/build" build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+          BUILD_RC=${PIPESTATUS[0]}
+          if [ "$BUILD_RC" -ne 0 ]; then
+            grep -E "error:" "$RUNNER_TEMP/xcodebuild.log" | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$BUILD_RC"
+          fi
+          set -e
 
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$RUNNER_TEMP/build/Samae.app" "$RUNNER_TEMP/ipa/Payload/"
