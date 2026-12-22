@@ -94,6 +94,23 @@
           "minOSVersion": "17.0"
         }
       ]
+    },
+    {
+      "bundleIdentifier": "com.hitori.samae",
+      "developerName": "Mikasa-san",
+      "iconURL": "https://raw.githubusercontent.com/limattew/lc-sources/main/icons/samae.png",
+      "localizedDescription": "整合 WQ（worse_query）与 hotd0g 沙盒技术的免越狱多功能工具箱：图标主题、动态壁纸、锁屏密码主题、状态栏、分辨率、应用红点、液态玻璃、钱包卡面、清理缓存等十几个功能，带自动备份。支持 iOS 26.0–27.3，不保证全部功能可用。签名时 Bundle ID 须与证书一致（或通配证书），MCM 路线还需 App Group 权限。修改系统文件有 SpringBoard 崩溃/恢复模式/数据丢失风险，操作前先备份。更新跟随 Mikasa-san/Samae 的 GitHub Release。",
+      "name": "Samae",
+      "subtitle": "WQ+hotd0g 整合型多功能工具箱",
+      "versions": [
+        {
+          "date": "2026-12-22",
+          "downloadURL": "https://github.com/Mikasa-san/Samae/releases/download/2.7/Samae-v2.7.ipa",
+          "minOSVersion": "26.0",
+          "size": 8624989,
+          "version": "2.7"
+        }
+      ]
     }
   ],
   "identifier": "com.limattew.lc-sources",

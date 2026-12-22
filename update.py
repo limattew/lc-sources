@@ -31,6 +31,11 @@ APPS = {
         "asset": re.compile(r"Cloudn-v.*\.ipa$"),
         "minOSVersion": "17.0",
     },
+    "com.hitori.samae": {
+        "repo": "Mikasa-san/Samae",
+        "asset": re.compile(r"Samae-v.*\.ipa$"),
+        "minOSVersion": "26.0",
+    },
 }
 
 
