@@ -156,7 +156,7 @@ enum Skins {
     }
 
     /// 自检用的测试图：渐变 + 斜纹 + 文字，方便一眼看出钱包里换没换。
-    static func testImage(label: String = "CARD FACE TEST", size: CGSize = cardSize) -> UIImage {
+    static func testImage(label: String = "卡面测试", size: CGSize = cardSize) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
@@ -180,7 +180,7 @@ enum Skins {
             }
             cg.restoreGState()
 
-            let title = "CARD FACE" as NSString
+            let title = "钱包卡面" as NSString
             let sub = label as NSString
             let titleAttrs: [NSAttributedString.Key: Any] = [
                 .font: UIFont.systemFont(ofSize: 132, weight: .heavy),

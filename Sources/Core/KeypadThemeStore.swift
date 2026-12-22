@@ -53,24 +53,24 @@ enum KeypadThemeError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unavailable(let detail):
-            return "Native keypad artwork is unavailable." + "\n" + detail
+            return L("Native keypad artwork is unavailable.") + "\n" + detail
         case .invalidImages:
-            return "Choose a complete set of ten valid PNG key images."
+            return L("Choose a complete set of ten valid PNG key images.")
         case .limits:
-            return "Keypad image or file-count limits were exceeded."
+            return L("Keypad image or file-count limits were exceeded.")
         case .changed(let path):
-            return "The keypad files changed. Check again before applying." + "\n" + path
+            return L("The keypad files changed. Check again before applying.") + "\n" + path
         case .noBackup:
-            return "No saved keypad artwork backup is available."
+            return L("No saved keypad artwork backup is available.")
         case .backup(let detail):
-            return "Could not save or validate the saved keypad artwork backup." + "\n" + detail
+            return L("Could not save or validate the saved keypad artwork backup.") + "\n" + detail
         case .verify(let path):
-            return "Could not verify the written keypad artwork." + "\n" + path
+            return L("Could not verify the written keypad artwork.") + "\n" + path
         case .transaction(let path, let cause, let failures):
             let recovery = failures.isEmpty
-                ? "Previous data was verified for all files attempted."
-                : "Rollback failed for these files. Use Restore original passcode theme." + "\n" + failures.joined(separator: "\n")
-            return "Keypad operation failed." + "\n" + path + "\n" + cause + "\n" + recovery
+                ? L("Previous data was verified for all files attempted.")
+                : L("Rollback failed for these files. Use Restore original passcode theme.") + "\n" + failures.joined(separator: "\n")
+            return L("Keypad operation failed.") + "\n" + path + "\n" + cause + "\n" + recovery
         }
     }
 }
@@ -204,7 +204,7 @@ final class KeypadThemeStore {
             changes.append(Change(path: record.path, before: before, after: record.bytes))
         }
         guard !changes.isEmpty else {
-            throw KeypadThemeError.unavailable("No backed-up native key files are currently present.")
+            throw KeypadThemeError.unavailable(L("No backed-up native key files are currently present."))
         }
         let report = try transact(changes, log: log)
         return Report(fileCount: report.fileCount, directories: report.directories, skippedPaths: skipped)
@@ -270,7 +270,7 @@ final class KeypadThemeStore {
             do {
                 guard let node = try io.node(at: directory) else { continue }
                 guard node.kind == .directory else {
-                    issues.append(directory + ": " + "Expected a cache directory. Filesystem details:"
+                    issues.append(directory + ": " + L("Expected a cache directory. Filesystem details:")
                                   + "\n" + node.diagnosticDescription)
                     continue
                 }
@@ -305,11 +305,11 @@ final class KeypadThemeStore {
             // Native caches may contain spaced, compact and blank-letter aliases
             // for one digit. Each existing filename maps to the same artwork.
             if Set(values.map(\.digit)) == Set(0...9) { complete += 1 }
-            else { issues.append(group + ": " + "A complete, unambiguous 0–9 key set is required.") }
+            else { issues.append(group + ": " + L("A complete, unambiguous 0–9 key set is required.")) }
         }
         // A rejected or unreadable path is not evidence that its cache is absent.
         if targets.isEmpty && issues.isEmpty {
-            issues.append("No native keypad PNGs were found. Open the iPhone passcode keypad once, then check again.")
+            issues.append(L("No native keypad PNGs were found. Open the iPhone passcode keypad once, then check again."))
         }
         return Scan(directories: directories, targets: targets.sorted { $0.path < $1.path },
                     setCount: complete, issues: issues)
@@ -319,17 +319,17 @@ final class KeypadThemeStore {
         guard Self.allowed(path) != nil else { throw KeypadThemeError.unavailable(path) }
         let parent = (path as NSString).deletingLastPathComponent
         guard let parentNode = try io.node(at: parent) else {
-            throw KeypadThemeError.unavailable(parent + ": " + "The path does not exist.")
+            throw KeypadThemeError.unavailable(parent + ": " + L("The path does not exist."))
         }
         guard parentNode.kind == .directory else {
-            throw KeypadThemeError.unavailable("Expected a cache directory. Filesystem details:"
+            throw KeypadThemeError.unavailable(L("Expected a cache directory. Filesystem details:")
                                                + "\n" + parentNode.diagnosticDescription)
         }
         guard let node = try io.node(at: path) else {
-            throw KeypadThemeError.unavailable(path + ": " + "The path does not exist.")
+            throw KeypadThemeError.unavailable(path + ": " + L("The path does not exist."))
         }
         guard node.kind == .regularFile, node.size >= 0, node.size <= Self.maxFileBytes else {
-            throw KeypadThemeError.unavailable("Expected a regular key image within the size limit. Filesystem details:"
+            throw KeypadThemeError.unavailable(L("Expected a regular key image within the size limit. Filesystem details:")
                                                + "\n" + node.diagnosticDescription)
         }
         let bytes = try io.read(path, limit: Self.maxFileBytes)
@@ -559,7 +559,7 @@ struct KeypadThemeFilesystem {
         if code == ENOENT { return nil }
         throw NSError(domain: NSPOSIXErrorDomain, code: Int(code), userInfo: [
             NSFilePathErrorKey: path,
-            NSLocalizedDescriptionKey: "Could not inspect the filesystem path:" + "\n"
+            NSLocalizedDescriptionKey: L("Could not inspect the filesystem path:") + "\n"
                 + path + "\n" + String(cString: strerror(code)) + " (errno=\(code))"
         ])
     }
@@ -571,7 +571,7 @@ struct KeypadThemeFilesystem {
         let parent = (canonical as NSString).deletingLastPathComponent
         guard Self.isLiteralAbsolutePath(libraryRoot), Self.isLiteralAbsolutePath(canonical),
               allowed.contains(canonical) || allowed.contains(parent) else {
-            throw KeypadThemeError.unavailable("The path is outside the permitted keypad caches." + "\n" + path)
+            throw KeypadThemeError.unavailable(L("The path is outside the permitted keypad caches.") + "\n" + path)
         }
 
         // Inspect only the fixed Library anchor and descendants covered by the
@@ -585,12 +585,12 @@ struct KeypadThemeFilesystem {
             let kind = Self.kind(info)
             if kind == .symbolicLink {
                 return KeypadThemeNode(kind: .symbolicLink, size: Int(info.st_size),
-                    detail: "A symbolic link was rejected in the keypad path:" + "\n" + Self.description(component, info))
+                    detail: L("A symbolic link was rejected in the keypad path:") + "\n" + Self.description(component, info))
             }
             guard index == components.count - 1 || kind == .directory else {
                 throw NSError(domain: NSPOSIXErrorDomain, code: Int(ENOTDIR), userInfo: [
                     NSFilePathErrorKey: component,
-                    NSLocalizedDescriptionKey: "An intermediate keypad path is not a directory:"
+                    NSLocalizedDescriptionKey: L("An intermediate keypad path is not a directory:")
                         + "\n" + Self.description(component, info)
                 ])
             }
@@ -604,7 +604,7 @@ struct KeypadThemeFilesystem {
         // canonical allowlisted path. Equality does not replace component checks.
         if canonical != path {
             guard let alias = try Self.metadata(path, followingLink: true), Self.sameObject(final, alias) else {
-                throw KeypadThemeError.unavailable("The path alias identifies a different filesystem object." + "\n" + path)
+                throw KeypadThemeError.unavailable(L("The path alias identifies a different filesystem object.") + "\n" + path)
             }
         }
         for (component, original) in checked {
@@ -634,15 +634,15 @@ struct KeypadThemeFilesystem {
     /// grant, creates a cache file, or replaces its inode with a temporary file.
     func writeExistingPNG(at path: String, data: Data) throws {
         guard KeypadThemeStore.isKeyFilename((path as NSString).lastPathComponent) else {
-            throw KeypadThemeError.unavailable("The path is outside the permitted keypad caches." + "\n" + path)
+            throw KeypadThemeError.unavailable(L("The path is outside the permitted keypad caches.") + "\n" + path)
         }
         guard data.count <= KeypadThemeStore.maxFileBytes else { throw KeypadThemeError.limits }
         guard let expected = try node(at: path) else {
-            throw KeypadThemeError.unavailable(path + ": " + "The path does not exist.")
+            throw KeypadThemeError.unavailable(path + ": " + L("The path does not exist."))
         }
         guard expected.kind == .regularFile, expected.size >= 0, expected.size <= KeypadThemeStore.maxFileBytes,
               let identity = expected.identity else {
-            throw KeypadThemeError.unavailable("Expected a regular key image within the size limit. Filesystem details:"
+            throw KeypadThemeError.unavailable(L("Expected a regular key image within the size limit. Filesystem details:")
                                                + "\n" + expected.diagnosticDescription)
         }
         let canonical = Self.canonicalSpelling(path)
@@ -721,10 +721,10 @@ private struct KeypadThemeLiveIO: KeypadThemeIO {
 
     func read(_ path: String, limit: Int) throws -> Data {
         guard let node = try node(at: path) else {
-            throw KeypadThemeError.unavailable(path + ": " + "The path does not exist.")
+            throw KeypadThemeError.unavailable(path + ": " + L("The path does not exist."))
         }
         guard node.kind == .regularFile, node.size >= 0, node.size <= limit else {
-            throw KeypadThemeError.unavailable("Expected a regular key image within the size limit. Filesystem details:"
+            throw KeypadThemeError.unavailable(L("Expected a regular key image within the size limit. Filesystem details:")
                                                + "\n" + node.diagnosticDescription)
         }
         let handle = try FileHandle(forReadingFrom: URL(fileURLWithPath: path))

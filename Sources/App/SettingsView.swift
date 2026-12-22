@@ -359,11 +359,11 @@ struct SettingsView: View {
     private var aboutFooter: some View {
         let year = Calendar.current.component(.year, from: .now)
         return VStack(spacing: 8) {
-            Text("Version: \(Brand.version) (\(Brand.build))")
+            Text(String(format: L("Version: %@ (%@)"), Brand.version, Brand.build))
                 .foregroundStyle(.secondary)
-            Text("Samae is developed and modified by Mikasa-san")
+            Text(L("Samae is developed and modified by Mikasa-san"))
                 .foregroundStyle(.secondary.opacity(0.7))
-            Text("\u{00A9} \(String(year)) \(Brand.developer). All rights reserved.")
+            Text(String(format: L("© %@ %@. All rights reserved."), String(year), Brand.developer))
                 .foregroundStyle(.secondary.opacity(0.5))
         }
         .font(.caption)

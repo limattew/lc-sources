@@ -14,13 +14,6 @@ func L(_ key: String) -> String {
     NSLocalizedString(key, comment: "")
 }
 
-final class SamaeLog {
-    static let shared = SamaeLog()
-    func append(_ line: String) {
-        NSLog("[SamaeWidgets] %@", line)
-    }
-}
-
 @available(iOS 18.0, *)
 struct ClearBadgesControlConfig: ControlConfigurationIntent {
     static var title: LocalizedStringResource = "Clear Badges & Respring"

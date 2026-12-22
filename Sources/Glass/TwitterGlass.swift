@@ -42,7 +42,7 @@ private final class TwitterArchive {
               let type = dlsym(handle, "_CFKeyedArchiverUIDGetTypeID"),
               let value = dlsym(handle, "_CFKeyedArchiverUIDGetValue"),
               let create = dlsym(handle, "_CFKeyedArchiverUIDCreate") else {
-            throw TwitterGlassError.failed("System archiver API unavailable")
+            throw TwitterGlassError.failed(L("System archiver API unavailable"))
         }
         uidType = unsafeBitCast(type, to: TypeFn.self)
         uidValue = unsafeBitCast(value, to: ValueFn.self)
@@ -54,36 +54,36 @@ private final class TwitterArchive {
               let top = doc["$top"] as? NSDictionary,
               let rootRef = top["root"],
               table.count > 0, table.count <= 500000 else {
-            throw TwitterGlassError.failed("Unsupported X archive format")
+            throw TwitterGlassError.failed(L("Unsupported X archive format"))
         }
         archive = doc
         objects = table
         originalCount = table.count
         guard CFGetTypeID(rootRef as CFTypeRef) == uidType() else {
-            throw TwitterGlassError.failed("X root reference is not a UID")
+            throw TwitterGlassError.failed(L("X root reference is not a UID"))
         }
         let rootIndex = Int(uidValue(Unmanaged.passUnretained(rootRef as AnyObject).toOpaque()))
         guard rootIndex >= 0, rootIndex < table.count,
               let rootDictionary = table[rootIndex] as? NSMutableDictionary else {
-            throw TwitterGlassError.failed("X root object structure incompatible")
+            throw TwitterGlassError.failed(L("X root object structure incompatible"))
         }
         root = rootDictionary
         guard ["TFSFeatureSwitches", "TFSFeatureSwitchesPersistable"].contains(
             try Self.archiveClassName(of: root, objects: table, value: uidValue, type: uidType)
         ) else {
-            throw TwitterGlassError.failed("X archive root class incompatible")
+            throw TwitterGlassError.failed(L("X archive root class incompatible"))
         }
         guard let accountRef = root["accountID"],
               let accountID = try Self.resolve(accountRef, objects: table, value: uidValue, type: uidType) as? String,
               !accountID.isEmpty else {
-            throw TwitterGlassError.failed("X archive account missing")
+            throw TwitterGlassError.failed(L("X archive account missing"))
         }
         parsedAccount = accountID
         guard let configRef = root["config"],
               let config = try Self.resolve(configRef, objects: table, value: uidValue, type: uidType) as? NSDictionary,
               try Self.archiveClassName(of: config, objects: table, value: uidValue, type: uidType) == "TFSFeatureSwitchesConfig",
               let values = config["values"] else {
-            throw TwitterGlassError.failed("X main config structure incompatible")
+            throw TwitterGlassError.failed(L("X main config structure incompatible"))
         }
         _ = try Self.dictionary(values, objects: table, value: uidValue, type: uidType)
         if let overrideRef = root["overrideConfig"],
@@ -98,18 +98,18 @@ private final class TwitterArchive {
                let values = override["values"] {
                 overrideValues = try Self.dictionary(values, objects: table, value: uidValue, type: uidType)
             } else {
-                throw TwitterGlassError.failed("X override config structure incompatible")
+                throw TwitterGlassError.failed(L("X override config structure incompatible"))
             }
         }
     }
 
     private static func resolve(_ reference: Any, objects: NSArray, value: ValueFn, type: TypeFn) throws -> Any {
         guard CFGetTypeID(reference as CFTypeRef) == type() else {
-            throw TwitterGlassError.failed("X object reference is not a UID")
+            throw TwitterGlassError.failed(L("X object reference is not a UID"))
         }
         let index = Int(value(Unmanaged.passUnretained(reference as AnyObject).toOpaque()))
         guard index >= 0, index < objects.count else {
-            throw TwitterGlassError.failed("X object reference out of range")
+            throw TwitterGlassError.failed(L("X object reference out of range"))
         }
         return objects[index]
     }
@@ -122,7 +122,7 @@ private final class TwitterArchive {
         guard let ref = object["$class"],
               let cls = try resolve(ref, objects: objects, value: value, type: type) as? NSDictionary,
               let name = cls["$classname"] as? String else {
-            throw TwitterGlassError.failed("X object missing archive class")
+            throw TwitterGlassError.failed(L("X object missing archive class"))
         }
         return name
     }
@@ -137,12 +137,12 @@ private final class TwitterArchive {
               let keys = object["NS.keys"] as? NSArray,
               let values = object["NS.objects"] as? NSArray,
               keys.count == values.count else {
-            throw TwitterGlassError.failed("X config dictionary structure incompatible")
+            throw TwitterGlassError.failed(L("X config dictionary structure incompatible"))
         }
         let result = NSMutableDictionary()
         for i in 0..<keys.count {
             guard let key = try resolve(keys[i], objects: objects, value: value, type: type) as? String else {
-                throw TwitterGlassError.failed("X config dictionary key invalid")
+                throw TwitterGlassError.failed(L("X config dictionary key invalid"))
             }
             result[key] = values[i]
         }
@@ -151,7 +151,7 @@ private final class TwitterArchive {
 
     private func add(_ value: Any) throws -> AnyObject {
         guard objects.count < Int(UInt32.max), let ptr = uidCreate(nil, UInt32(objects.count)) else {
-            throw TwitterGlassError.failed("Failed to create archive UID")
+            throw TwitterGlassError.failed(L("Failed to create archive UID"))
         }
         let ref = Unmanaged<AnyObject>.fromOpaque(ptr).takeRetainedValue()
         objects.add(value)
@@ -164,10 +164,10 @@ private final class TwitterArchive {
 
     private func dictionaryReference(_ dict: NSDictionary) throws -> AnyObject {
         let keys = dict.allKeys.compactMap { $0 as? String }.sorted()
-        guard keys.count == dict.count else { throw TwitterGlassError.failed("X dictionary key type unexpected") }
+        guard keys.count == dict.count else { throw TwitterGlassError.failed(L("X dictionary key type unexpected")) }
         let refs = try keys.map { try add($0) }
         let vals = try keys.map { key -> Any in
-            guard let value = dict[key] else { throw TwitterGlassError.failed("X dictionary value missing") }
+            guard let value = dict[key] else { throw TwitterGlassError.failed(L("X dictionary value missing")) }
             return value
         }
         return try add(["$class": try classReference("NSDictionary"), "NS.keys": refs, "NS.objects": vals])
@@ -191,7 +191,7 @@ private final class TwitterArchive {
         if enabled {
             guard let bytes = Data(base64Encoded: Self.secondEncoded),
                   let second = String(data: bytes, encoding: .utf8) else {
-                throw TwitterGlassError.failed("X secondary constant decode failed")
+                throw TwitterGlassError.failed(L("X secondary constant decode failed"))
             }
             let secondClass = try classReference("TFSFeatureSwitchesValue")
             let secondValue = try add(second)
@@ -201,11 +201,11 @@ private final class TwitterArchive {
         let overrideClass = try classReference("TFSFeatureSwitchesConfig")
         root["overrideConfig"] = try add(["$class": overrideClass, "values": try dictionaryReference(overrides)])
         guard let output = try? PropertyListSerialization.data(fromPropertyList: archive, format: .binary, options: 0) else {
-            throw TwitterGlassError.failed("X archive serialization failed")
+            throw TwitterGlassError.failed(L("X archive serialization failed"))
         }
         let check = try TwitterArchive(data: output)
         guard check.parsedAccount == parsedAccount, try check.mainOverrideValue() == enabled else {
-            throw TwitterGlassError.failed("X archive post-write verification failed")
+            throw TwitterGlassError.failed(L("X archive post-write verification failed"))
         }
         return output
     }
@@ -322,13 +322,13 @@ enum TwitterGlass {
         }
         guard anyValid else { return Result() }
         return Result(available: true, enabled: allEnabled,
-                      detail: accountLabel.isEmpty ? "" : "Account: \(accountLabel)",
+                      detail: accountLabel.isEmpty ? "" : String(format: L("Account: %@"), accountLabel),
                       displayName: name)
     }
 
     static func setEnabled(_ enabled: Bool) throws {
         let containers = twitterContainers()
-        guard !containers.isEmpty else { throw TwitterGlassError.failed("X account config not found") }
+        guard !containers.isEmpty else { throw TwitterGlassError.failed(L("X account config not found")) }
         var backups: [(String, Data)] = []
         do {
             for c in containers {
@@ -336,14 +336,14 @@ enum TwitterGlass {
                     guard let data = readData(path), let archive = try? TwitterArchive(data: data) else { continue }
                     let patched = try archive.patch(enabled: enabled)
                     guard writeInPlace(patched, path) else {
-                        throw TwitterGlassError.failed("Failed to write X config (X may be running)")
+                        throw TwitterGlassError.failed(L("Failed to write X config (X may be running)"))
                     }
                     backups.append((path, data))
                 }
                 let originalPrefs = c.prefs.copy() as? NSDictionary
                 c.prefs["T1LiquidGlassRedesignPersistedGate"] = NSNumber(value: enabled)
                 guard writePlist(c.prefs, c.prefsFormat, c.prefsPath) else {
-                    throw TwitterGlassError.failed("Failed to write X preferences")
+                    throw TwitterGlassError.failed(L("Failed to write X preferences"))
                 }
                 if let originalPrefs,
                    let data = try? PropertyListSerialization.data(fromPropertyList: originalPrefs, format: c.prefsFormat, options: 0) {
