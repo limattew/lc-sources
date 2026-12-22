@@ -7,6 +7,8 @@
 import Foundation
 import Combine
 
+#if !WIDGET_EXTENSION
+
 @MainActor
 final class BadgeModel: ObservableObject {
     @Published var items: [AppBadgeItem] = []

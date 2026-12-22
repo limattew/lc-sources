@@ -314,5 +314,3 @@ final class BadgeStore {
         return sqlite3_column_int64(stmt, 0)
     }
 }
-
-#if !WIDGET_EXTENSION
