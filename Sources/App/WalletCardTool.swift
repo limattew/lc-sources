@@ -116,7 +116,9 @@ struct CardDetailView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    .aspectRatio(1536.0 / 969.0, contentMode: .fit)
+                    .aspectRatio(card.artAspect, contentMode: .fit)
+                    .frame(maxWidth: card.isPortraitArt ? 280 : .infinity)
+                    .frame(maxWidth: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -153,6 +155,13 @@ struct CardDetailView: View {
                     }
                     if !card.passType.isEmpty {
                         LabeledContent(L("Type"), value: card.passType)
+                    }
+                    if !card.style.isEmpty {
+                        LabeledContent(L("Style"), value: card.style)
+                    }
+                    if let artSize = card.artSize {
+                        LabeledContent(L("Artwork Size"),
+                                       value: "\(Int(artSize.width))×\(Int(artSize.height))")
                     }
                     LabeledContent(L("Backups"), value: "\(cardBackups.count)")
                 }
@@ -252,7 +261,7 @@ struct CardRowContent: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            CardThumbnail(data: card.thumbnailPNG)
+            CardThumbnail(card: card)
             VStack(alignment: .leading, spacing: 3) {
                 Text(card.displayName)
                     .font(.body.weight(.medium))
@@ -271,7 +280,9 @@ struct CardRowContent: View {
 
 struct CardThumbnail: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
-    let data: Data?
+    let card: WalletCard
+
+    private var data: Data? { card.thumbnailPNG }
 
     var body: some View {
         ZStack {
@@ -285,7 +296,7 @@ struct CardThumbnail: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(width: 100, height: 63)
+        .frame(width: card.isPortraitArt ? 44 : 100, height: 63)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -314,7 +325,10 @@ struct SkinPreviewSheet: View {
 
     private let minZoom: CGFloat = 1.0
     private let maxZoom: CGFloat = 5.0
-    private let cardAspect: CGFloat = 1536.0 / 969.0
+
+    /// 裁切框比例跟随原卡面：凭证卡竖版、普通卡横版。
+    private var cardAspect: CGFloat { card.artAspect }
+    private var outputSize: CGSize { Skins.normalizedOutputSize(for: card.outputArtSize) }
 
     var body: some View {
         NavigationStack {
@@ -334,6 +348,10 @@ struct SkinPreviewSheet: View {
                                     .offset(offset)
                             } else {
                                 ProgressView()
+                            }
+
+                            if card.isPortraitArt {
+                                CredentialSafeZoneOverlay()
                             }
 
                             if isInteracting {
@@ -383,7 +401,11 @@ struct SkinPreviewSheet: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 } footer: {
-                    Text(L("Drag to reposition and pinch to zoom."))
+                    if card.isPortraitArt {
+                        Text(L("Portrait credential card: keep the top-left title area and the bottom QR area clear."))
+                    } else {
+                        Text(L("Drag to reposition and pinch to zoom."))
+                    }
                 }
                 .themedCard()
 
@@ -417,7 +439,8 @@ struct SkinPreviewSheet: View {
                     }
 
                     LabeledContent(L("Card"), value: card.displayName)
-                    LabeledContent(L("Output"), value: "1536×969 · PNG / PDF")
+                    LabeledContent(L("Output"),
+                                   value: "\(Int(outputSize.width))×\(Int(outputSize.height)) · PNG / PDF")
                 }
                 .themedCard()
 
@@ -440,10 +463,10 @@ struct SkinPreviewSheet: View {
                     Button(L("Write")) {
                         guard let img = normalized, !rendering else { return }
                         rendering = true
-                        let z = zoom, off = offset, vp = viewportSize
+                        let z = zoom, off = offset, vp = viewportSize, out = outputSize
                         Task {
                             let png = await Task.detached(priority: .userInitiated) {
-                                Skins.cropAndRender(img, zoom: z, offset: off, viewportSize: vp, outputSize: Skins.cardSize)
+                                Skins.cropAndRender(img, zoom: z, offset: off, viewportSize: vp, outputSize: out)
                             }.value
                             rendering = false
                             if let png {
@@ -490,6 +513,42 @@ struct SkinPreviewSheet: View {
             width: min(maxX, max(-maxX, proposed.width)),
             height: min(maxY, max(-maxY, proposed.height))
         )
+    }
+}
+
+/// 凭证卡安全区提示：顶部左上角钱包会叠白色图标+标题，底部中央叠白色二维码框。
+private struct CredentialSafeZoneOverlay: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack(alignment: .topLeading) {
+                safeZone(x: w * 0.04, y: h * 0.03, width: w * 0.58, height: h * 0.09,
+                         label: L("Title Area"))
+                safeZone(x: w * 0.29, y: h * 0.72, width: w * 0.42, height: h * 0.24,
+                         label: L("QR Area"))
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func safeZone(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat,
+                          label: String) -> some View {
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(Color.red.opacity(0.75),
+                              style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                .background(Color.red.opacity(0.08))
+            Text(label)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.red)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 2)
+                .background(Color.white.opacity(0.85), in: Capsule())
+                .offset(x: 4, y: 4)
+        }
+        .frame(width: width, height: height)
+        .offset(x: x, y: y)
     }
 }
 

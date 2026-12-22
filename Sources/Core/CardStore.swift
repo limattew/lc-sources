@@ -109,6 +109,7 @@ final class CardStore {
             let art = readFirstArt(dir)
             let thumb = art.flatMap(Skins.image(fromArt:)).flatMap { Skins.thumbnail(fromImage: $0) }
             let hash = art.map { Self.digest($0) } ?? "-"
+            let artSize = art.flatMap(Skins.artPixelSize(fromArt:))
             cards.append(WalletCard(
                 id: id,
                 directory: dir,
@@ -118,13 +119,16 @@ final class CardStore {
                 passType: meta.passType,
                 thumbnailPNG: thumb,
                 appliedAt: applied[id].map { Date(timeIntervalSince1970: $0) },
-                artworkHash: hash
+                artworkHash: hash,
+                style: meta.style,
+                artSize: artSize
             ))
         }
         if cards.isEmpty { throw CardStoreError.noCards }
         SamaeLog.shared.append("[wallet] scan: \(cards.count) pass(es) in \(root)")
         for card in cards {
-            SamaeLog.shared.append("[wallet] \(card.displayName) · \(card.id.prefix(10)) · art=\(card.artworkHash.prefix(10))")
+            let sizeText = card.artSize.map { "\(Int($0.width))x\(Int($0.height))" } ?? "-"
+            SamaeLog.shared.append("[wallet] \(card.displayName) · \(card.id.prefix(10)) · style=\(card.style) · artSize=\(sizeText) · art=\(card.artworkHash.prefix(10))")
         }
         return cards
     }
@@ -147,7 +151,8 @@ final class CardStore {
             throw CardStoreError.io("图片解码失败")
         }
 
-        let plan = Self.artPlan(in: passDir, image: image, fileManager: fm)
+        let plan = Self.artPlan(in: passDir, image: image, portraitStyle: card.isPortraitStyle,
+                                fileManager: fm)
         guard !plan.isEmpty else {
             throw CardStoreError.io("这张卡只有 icon/logo，没有可替换的卡面文件")
         }
@@ -244,7 +249,8 @@ final class CardStore {
             }
             verified += 1
         }
-        let primary = skins["cardBackgroundCombined@3x.png"]
+        let primary = skins["artwork@3x.png"]
+            ?? skins["cardBackgroundCombined@3x.png"]
             ?? skins["cardBackgroundCombined@2x.png"]
             ?? skins["cardBackgroundCombined.pdf"]
             ?? skins.first?.value ?? Data()
@@ -407,11 +413,14 @@ final class CardStore {
 
     // MARK: - 小工具
 
-    private func readPassJSON(_ dir: String) -> (organization: String, title: String, network: String, passType: String) {
+    private func readPassJSON(_ dir: String) -> (organization: String, title: String, network: String, passType: String, style: String) {
         guard let data = fm.contents(atPath: dir + "/pass.json"),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            return ("", "", "", "")
+            return ("", "", "", "", "")
         }
+        // 样式键决定卡面显示形态：posterGeneric/generic 凭证卡为竖版。
+        let style = ["posterGeneric", "generic", "storeCard", "coupon", "eventTicket", "boardingPass"]
+            .first { obj[$0] != nil } ?? ""
         let org = obj["organizationName"] as? String ?? ""
         let logo = obj["logoText"] as? String ?? ""
         let desc = obj["description"] as? String ?? ""
@@ -426,7 +435,7 @@ final class CardStore {
         var title = logo
         if title.isEmpty { title = desc }
         if title.isEmpty { title = org }
-        return (org, title, network, passType)
+        return (org, title, network, passType, style)
     }
 
     private struct SkinFile {
@@ -442,7 +451,7 @@ final class CardStore {
     private static func artKind(for name: String) -> ArtKind? {
         let lower = name.lowercased()
         guard lower.hasSuffix(".png") || lower.hasSuffix(".pdf") else { return nil }
-        let stems = ["cardbackgroundcombined", "background", "diffuse", "strip"]
+        let stems = ["cardbackgroundcombined", "artwork", "background", "diffuse", "strip"]
         guard stems.contains(where: { lower.hasPrefix($0) }) else { return nil }
         if lower.hasSuffix(".pdf") { return .pdf }
         if lower.contains("@3x") { return .png(CGSize(width: 1536, height: 969)) }
@@ -451,24 +460,47 @@ final class CardStore {
     }
 
     /// 卡里实际有哪些卡面文件就生成哪些，避免给 PDF-only 的八达通塞 PNG 反而没用。
-    private static func artPlan(in dir: String, image: UIImage, fileManager fm: FileManager) -> [SkinFile] {
+    /// 每个文件按它自己原文件的尺寸生成：凭证卡的竖版 artwork 不会被裁回横版，
+    /// 横版卡原图本就是 1536×969 等尺寸，行为与旧版一致。读不到原尺寸才回退写死值。
+    private static func artPlan(in dir: String, image: UIImage, portraitStyle: Bool,
+                                fileManager fm: FileManager) -> [SkinFile] {
         let names = (try? fm.contentsOfDirectory(atPath: dir)) ?? []
         var out: [SkinFile] = []
         for name in names.sorted() {
             guard let kind = artKind(for: name) else { continue }
+            var originalSize = fm.contents(atPath: dir + "/" + name)
+                .flatMap(Skins.artPixelSize(fromArt:))
+                .flatMap { size -> CGSize? in
+                    guard size.width >= 16, size.height >= 16,
+                          size.width <= 4096, size.height <= 4096 else { return nil }
+                    return size
+                }
+            // 凭证卡的主卡面文件若已被旧版写成横版，交换宽高写回竖版；
+            // strip/diffuse 是横向元素，不动。
+            let lower = name.lowercased()
+            if portraitStyle, let size = originalSize, size.width > size.height,
+               lower.hasPrefix("artwork") || lower.hasPrefix("cardbackgroundcombined")
+                || lower.hasPrefix("background") {
+                originalSize = CGSize(width: size.height, height: size.width)
+            }
             switch kind {
-            case .png(let size):
-                if let data = Skins.png(from: image, size: size) {
+            case .png(let fallbackSize):
+                if let data = Skins.png(from: image, size: originalSize ?? fallbackSize) {
                     out.append(SkinFile(name: name, data: data))
                 }
             case .pdf:
-                out.append(SkinFile(name: name, data: Skins.pdf(from: image)))
+                out.append(SkinFile(name: name,
+                                    data: Skins.pdf(from: image, size: originalSize ?? Skins.cardSize)))
             }
         }
         return out
     }
 
     private static let artNames = [
+        "artwork@3x.png",
+        "artwork@2x.png",
+        "artwork.png",
+        "artwork.pdf",
         "cardBackgroundCombined@3x.png",
         "cardBackgroundCombined@2x.png",
         "cardBackgroundCombined.png",

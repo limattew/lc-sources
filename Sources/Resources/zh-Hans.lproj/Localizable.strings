@@ -1730,3 +1730,13 @@
 
 "Search tools" = "搜索工具";
 "No tools match your search." = "没有与搜索匹配的工具。";
+
+"Style" = "样式";
+
+"Artwork Size" = "卡面尺寸";
+
+"Title Area" = "标题区";
+
+"QR Area" = "二维码区";
+
+"Portrait credential card: keep the top-left title area and the bottom QR area clear." = "竖版凭证卡：顶部左上角标题区和底部二维码区请留空。";

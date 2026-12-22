@@ -16,6 +16,31 @@ struct WalletCard: Identifiable, Hashable {
     var thumbnailPNG: Data?
     var appliedAt: Date?      // 本 App 写入过的时间
     var artworkHash: String   // 当前卡面 @3x 的短哈希，用于确认写没写进去
+    var style: String = ""    // pass.json 样式键：generic/posterGeneric/storeCard/…
+    var artSize: CGSize? = nil // 主卡面原图尺寸；凭证卡为竖版，横版卡多为 1536×969
+
+    /// 凭证类样式（posterGeneric/generic）卡面为竖版显示。
+    var isPortraitStyle: Bool { style == "posterGeneric" || style == "generic" }
+
+    /// 裁切用的目标尺寸：跟随原图；但凭证卡若已被旧版写成横版图，
+    /// 交换宽高恢复竖版，避免继续按横版裁切。无原图时凭证卡用
+    /// posterGeneric 官方 artwork 比例 1074×1344，其余回退横版。
+    var outputArtSize: CGSize? {
+        if let artSize, artSize.width > 0, artSize.height > 0 {
+            if isPortraitStyle, artSize.width > artSize.height {
+                return CGSize(width: artSize.height, height: artSize.width)
+            }
+            return artSize
+        }
+        return isPortraitStyle ? CGSize(width: 1074, height: 1344) : nil
+    }
+
+    var artAspect: CGFloat {
+        guard let size = outputArtSize else { return 1536.0 / 969.0 }
+        return size.width / size.height
+    }
+
+    var isPortraitArt: Bool { artAspect < 1 }
 
     var displayName: String {
         if !title.isEmpty { return title }

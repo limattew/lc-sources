@@ -352,8 +352,9 @@ final class AppModel: ObservableObject {
             return
         }
 
-        let image = Skins.testImage(label: "SELFTEST \(target.id.prefix(8))")
-        guard let png = Skins.png(from: Skins.normalize(image), size: Skins.cardSize) else {
+        let outputSize = Skins.normalizedOutputSize(for: target.outputArtSize)
+        let image = Skins.testImage(label: "SELFTEST \(target.id.prefix(8))", size: outputSize)
+        guard let png = Skins.png(from: Skins.normalize(image), size: outputSize) else {
             NSLog("[CardFace] selftest: png failed")
             return
         }

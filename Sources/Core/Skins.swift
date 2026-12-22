@@ -10,6 +10,34 @@ import UIKit
 enum Skins {
     static let cardSize = CGSize(width: 1536, height: 969)
 
+    /// 原卡面图的像素尺寸：PNG 读像素，PDF 读 mediaBox。读不到返回 nil。
+    static func artPixelSize(fromArt data: Data) -> CGSize? {
+        if let image = UIImage(data: data) {
+            if let cg = image.cgImage {
+                return CGSize(width: cg.width, height: cg.height)
+            }
+            let size = CGSize(width: image.size.width * image.scale,
+                              height: image.size.height * image.scale)
+            return size.width > 0 && size.height > 0 ? size : nil
+        }
+        guard let provider = CGDataProvider(data: data as CFData),
+              let document = CGPDFDocument(provider),
+              let page = document.page(at: 1) else { return nil }
+        let rect = page.getBoxRect(.mediaBox)
+        return rect.width > 0 && rect.height > 0 ? rect.size : nil
+    }
+
+    /// 裁切输出尺寸：保持原图比例，长边不足 1536 时等比放大保清晰度，
+    /// 长边超过 2560 时等比缩小，避免生成过大的中间图。
+    static func normalizedOutputSize(for artSize: CGSize?) -> CGSize {
+        guard let artSize, artSize.width > 0, artSize.height > 0 else { return cardSize }
+        let longest = max(artSize.width, artSize.height)
+        let target: CGFloat = longest < 1536 ? 1536 : min(longest, 2560)
+        let scale = target / longest
+        return CGSize(width: max(1, (artSize.width * scale).rounded()),
+                      height: max(1, (artSize.height * scale).rounded()))
+    }
+
     static func normalize(_ image: UIImage, maxDimension: CGFloat = 2560) -> UIImage {
         let size = image.size
         guard size.width > 0, size.height > 0 else { return image }
@@ -64,12 +92,16 @@ enum Skins {
         let baseScale = max(viewportSize.width / imgSize.width, viewportSize.height / imgSize.height)
         let displayed = CGSize(width: imgSize.width * baseScale * zoom,
                                height: imgSize.height * baseScale * zoom)
-        let ratioX = outputSize.width / viewportSize.width
-        let ratioY = outputSize.height / viewportSize.height
-        let drawSize = CGSize(width: displayed.width * ratioX, height: displayed.height * ratioY)
+        // Uniform ratio so the image is never stretched even if the output
+        // aspect differs from the viewport aspect; center the difference.
+        let ratio = max(outputSize.width / viewportSize.width,
+                        outputSize.height / viewportSize.height)
+        let drawSize = CGSize(width: displayed.width * ratio, height: displayed.height * ratio)
         let drawOrigin = CGPoint(
-            x: ((viewportSize.width - displayed.width) / 2 + offset.width) * ratioX,
-            y: ((viewportSize.height - displayed.height) / 2 + offset.height) * ratioY
+            x: ((viewportSize.width - displayed.width) / 2 + offset.width) * ratio
+                + (outputSize.width - viewportSize.width * ratio) / 2,
+            y: ((viewportSize.height - displayed.height) / 2 + offset.height) * ratio
+                + (outputSize.height - viewportSize.height * ratio) / 2
         )
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -84,7 +116,14 @@ enum Skins {
         let renderer = UIGraphicsPDFRenderer(bounds: CGRect(origin: .zero, size: size), format: format)
         return renderer.pdfData { ctx in
             ctx.beginPage()
-            image.draw(in: CGRect(origin: .zero, size: size))
+            // Aspect-fill (center crop), never stretch: a portrait credential
+            // image written into a landscape PDF page must not deform.
+            guard image.size.width > 0, image.size.height > 0 else { return }
+            let scale = max(size.width / image.size.width, size.height / image.size.height)
+            let scaled = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+            let origin = CGPoint(x: (size.width - scaled.width) / 2,
+                                 y: (size.height - scaled.height) / 2)
+            image.draw(in: CGRect(origin: origin, size: scaled))
         }
     }
 
@@ -117,8 +156,7 @@ enum Skins {
     }
 
     /// 自检用的测试图：渐变 + 斜纹 + 文字，方便一眼看出钱包里换没换。
-    static func testImage(label: String = "CARD FACE TEST") -> UIImage {
-        let size = cardSize
+    static func testImage(label: String = "CARD FACE TEST", size: CGSize = cardSize) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
