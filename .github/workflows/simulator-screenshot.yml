@@ -1,0 +1,169 @@
+name: Simulator Screenshot (Samae)
+
+# 云端 iOS 模拟器截图自测：编模拟器版 Samae -> 启动 -> 截图 -> artifact 回传。
+# 零费用（公开仓库标准 runner），li 不用装手机就能看页面。
+# 触发说明：workflow_dispatch 要求 workflow 文件在默认分支上才可手动触发，
+# 而 Samae 代码在 samae-credential-card 分支，所以靠 push 到该分支且
+# 只改本文件时触发最稳；workflow_dispatch 保留给将来文件进默认分支后用。
+
+on:
+  push:
+    branches: [samae-credential-card]
+    paths:
+      - ".github/workflows/simulator-screenshot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulator-screenshot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator-screenshot:
+    name: Build & screenshot in iOS Simulator
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26.3
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "26.3"
+
+      - name: Record toolchain versions
+        run: |
+          mkdir -p screenshots logs
+          {
+            sw_vers
+            xcodebuild -version
+            xcrun simctl list runtimes
+          } 2>&1 | tee logs/toolchain.log
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for iOS Simulator (no signing)
+        run: |
+          set +e
+          xcodebuild -project Samae.xcodeproj -scheme Samae \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/sim-build" \
+            build 2>&1 | tee logs/xcodebuild-simulator.log
+          BUILD_RC=${PIPESTATUS[0]}
+          if [ "$BUILD_RC" -ne 0 ]; then
+            echo "::error::模拟器版构建失败（exit $BUILD_RC），关键错误行如下，完整日志见 artifact 的 logs/xcodebuild-simulator.log"
+            grep -E "error:" logs/xcodebuild-simulator.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$BUILD_RC"
+          fi
+          set -e
+          if [ ! -d "$RUNNER_TEMP/sim-build/Samae.app" ]; then
+            echo "::error::构建报成功但找不到 $RUNNER_TEMP/sim-build/Samae.app，构建产物清单："
+            ls -la "$RUNNER_TEMP/sim-build" || true
+            exit 1
+          fi
+          ls -la "$RUNNER_TEMP/sim-build"
+
+      - name: Pick iOS 26.x iPhone simulator (exact runtime match)
+        id: sim
+        run: |
+          xcrun simctl list devices available | tee logs/simulator-devices.txt
+          xcrun simctl list devices available -j > logs/simulator-devices.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, sys
+
+          with open("logs/simulator-devices.json") as f:
+              data = json.load(f)
+
+          # runtime key 形如 com.apple.CoreSimulator.SimRuntime.iOS-26-2
+          # 精确匹配 iOS 26.x，不取列表里第一个 iPhone（可能选到旧 runtime/怪机型）
+          candidates = []
+          for runtime, devices in data.get("devices", {}).items():
+              if ".iOS-26" not in runtime:
+                  continue
+              for d in devices:
+                  name = d.get("name", "")
+                  if not name.startswith("iPhone"):
+                      continue
+                  if not d.get("isAvailable", True):
+                      continue
+                  # 机型偏好：17 Pro Max > 17 Pro > 17 > 其他 iPhone
+                  pref = 3
+                  if "17 Pro Max" in name:
+                      pref = 0
+                  elif "17 Pro" in name:
+                      pref = 1
+                  elif name.startswith("iPhone 17"):
+                      pref = 2
+                  candidates.append((pref, runtime, name, d["udid"]))
+
+          if not candidates:
+              print("::error::没有可用的 iOS 26.x iPhone 模拟器，见日志 simulator-devices.txt", file=sys.stderr)
+              sys.exit(1)
+
+          candidates.sort()
+          _, runtime, name, udid = candidates[0]
+          print(f"udid={udid}")
+          print(f"device_name={name}")
+          print(f"runtime={runtime}")
+          print(f"选中模拟器: {name} / {runtime} / {udid}", file=sys.stderr)
+          PY
+
+      - name: Boot simulator, install and launch Samae
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          echo "Boot $UDID"
+          xcrun simctl boot "$UDID" || echo "boot 返回非零（可能已开机），继续等 bootstatus"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "Install Samae.app"
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/sim-build/Samae.app"
+          echo "Launch com.hitori.samae"
+          xcrun simctl launch "$UDID" com.hitori.samae | tee logs/launch.log
+
+      - name: Take screenshots
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          # 等首屏渲染完再拍，避免拍到启动屏；第二张隔几秒防第一张拍早了
+          sleep 8
+          xcrun simctl io "$UDID" screenshot screenshots/samae-home.png
+          sleep 5
+          xcrun simctl io "$UDID" screenshot screenshots/samae-home-2.png
+          ls -la screenshots/
+
+      - name: Verify screenshots exist and are non-empty
+        if: always()
+        run: |
+          FAIL=0
+          for f in screenshots/samae-home.png screenshots/samae-home-2.png; do
+            if [ ! -s "$f" ]; then
+              echo "::error::截图缺失或为空: $f（构建/启动/截图某一步失败，看 artifact 里的日志）"
+              FAIL=1
+            else
+              echo "OK: $f ($(stat -f%z "$f") bytes)"
+              file "$f"
+            fi
+          done
+          exit "$FAIL"
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: samae-simulator-screenshots
+          path: |
+            screenshots/*.png
+            logs/*.log
+            logs/*.txt
+            logs/*.json
+          if-no-files-found: warn
+          retention-days: 7
