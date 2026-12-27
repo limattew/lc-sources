@@ -9,12 +9,12 @@
       "subtitle": "在 iPhone 上运行 Android 应用与 Linux 终端",
       "versions": [
         {
-          "version": "1.4.0",
-          "date": "2026-12-26",
-          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.4.0-build322/ALink-Apps-Plus-1.4.0-build322.ipa",
-          "size": 580143476,
+          "version": "1.4.5",
+          "date": "2026-12-27",
+          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.4.5-build333/ALink-Apps-Plus-1.4.5-build333.ipa",
+          "size": 580241076,
           "minOSVersion": "15.0",
-          "buildVersion": "322"
+          "buildVersion": "333"
         }
       ]
     },
