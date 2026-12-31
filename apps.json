@@ -9,12 +9,12 @@
       "subtitle": "在 iPhone 上运行 Android 应用与 Linux 终端",
       "versions": [
         {
-          "version": "1.4.7",
-          "date": "2026-12-29",
-          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.4.7-build358/ALink-Apps-Plus-1.4.7-build358.ipa",
-          "size": 580351931,
+          "version": "1.4.8",
+          "date": "2026-12-31",
+          "downloadURL": "https://github.com/pcgger/alink-apps-plus/releases/download/v1.4.8-build366/ALink-Apps-Plus-1.4.8-build366.ipa",
+          "size": 580419455,
           "minOSVersion": "15.0",
-          "buildVersion": "358"
+          "buildVersion": "366"
         }
       ]
     },
@@ -70,10 +70,10 @@
       "subtitle": "改钱包卡面/状态栏/图标",
       "versions": [
         {
-          "version": "0.4.5",
-          "date": "2026-12-29",
-          "downloadURL": "https://github.com/huami1314/Facet/releases/download/v0.4.5/Facet_0.4.5.ipa",
-          "size": 4176267,
+          "version": "0.4.12",
+          "date": "2026-12-31",
+          "downloadURL": "https://github.com/huami1314/Facet/releases/download/v0.4.12/Facet_0.4.12.ipa",
+          "size": 4251661,
           "minOSVersion": "16.0"
         }
       ]
